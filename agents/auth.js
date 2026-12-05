@@ -121,27 +121,69 @@
     gate.remove();
     const who = document.getElementById("who"); if (who) who.textContent = prof.full_name || session.user.email;
     const nav = document.getElementById("nav");
+    window.HUB_VIEWS = { account: accountView };
+    if (prof.is_admin) window.HUB_VIEWS.admin = adminView;
     if (nav) {
       if (prof.is_admin) { const a = document.createElement("a"); a.href = "#admin"; a.textContent = "Approvals"; nav.appendChild(a); }
+      { const a = document.createElement("a"); a.href = "#account"; a.textContent = "My password"; nav.appendChild(a); }
       const b = document.createElement("a"); b.href = "#"; b.textContent = "Sign out"; b.onclick = async ev => { ev.preventDefault(); await sb.auth.signOut(); location.hash = ""; location.reload(); }; nav.appendChild(b);
     }
     resolveGate();
   }
 
+  const genPw = () => { const c = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"; const a = new Uint32Array(10); crypto.getRandomValues(a); return Array.from(a, n => c[n % c.length]).join(""); };
+  async function callAdmin(body) {
+    const { data, error } = await sb.functions.invoke("admin-users", { body });
+    if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch (e) {} throw new Error(m); }
+    if (data && data.error) throw new Error(data.error);
+    return data;
+  }
+
+  async function accountView(app) {
+    const { data: { session } } = await sb.auth.getSession();
+    app.innerHTML = `<h1>My password</h1><p class="mut" style="margin-top:0">Signed in as ${esc(session?.user?.email || "")}.</p>
+      <form id="cpf" class="card" style="max-width:460px;display:grid;gap:8px"><label for="np" style="font-weight:600">New password (8+ characters)</label>
+      <input id="np" type="password" autocomplete="new-password" minlength="8" required><label for="np2" style="font-weight:600">Repeat it</label><input id="np2" type="password" autocomplete="new-password" required>
+      <button class="btn pri" type="submit">Save my new password</button><p id="cpm" class="note" role="status"></p></form>`;
+    app.querySelector("#cpf").addEventListener("submit", async e => { e.preventDefault(); const a = app.querySelector("#np").value, b = app.querySelector("#np2").value, m = app.querySelector("#cpm");
+      if (a.length < 8) { m.textContent = "The password needs at least 8 characters."; return; } if (a !== b) { m.textContent = "The two passwords are different."; return; }
+      const { error } = await sb.auth.updateUser({ password: a }); m.textContent = error ? error.message : "Saved. Use this password next time you log in."; if (!error) e.target.reset(); });
+  }
+
   async function adminView(app) {
-    app.innerHTML = `<h1>Approvals</h1><p class="mut" style="margin-top:0">Agents who signed up. Approve to open the hub for them; revoke to close it.</p><div class="scroll"><table class="admt"><thead><tr><th>Name</th><th>Agency</th><th>Email</th><th>Signed up</th><th>Status</th><th></th></tr></thead><tbody id="adb"><tr><td colspan="6" class="mut">Loading…</td></tr></tbody></table></div>`;
+    app.innerHTML = `<h1>Approvals</h1><p class="mut" style="margin-top:0">Agents who signed up. Approve to open the hub for them, revoke to close it. "Set password" gives an agent a new password you can send him on WhatsApp.</p>
+      <div class="scroll"><table class="admt"><thead><tr><th>Name</th><th>Agency</th><th>Email</th><th>Signed up</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adb"><tr><td colspan="6" class="mut">Loading…</td></tr></tbody></table></div><div id="adx"></div>`;
+    const note = (m, ok) => { const x = document.getElementById("adx"); if (x) x.innerHTML = `<p class="note" style="color:${ok ? "var(--made)" : "#dc2626"}">${esc(m)}</p>`; };
     const draw = async () => {
       const { data, error } = await sb.from("profiles").select("*").order("created_at", { ascending: false });
       const tb = document.getElementById("adb"); if (!tb) return;
       if (error) { tb.innerHTML = `<tr><td colspan="6">${esc(error.message)}</td></tr>`; return; }
-      tb.innerHTML = data.map(p => `<tr><td><b>${esc(p.full_name || "–")}</b>${p.is_admin ? ' <span class="pill">Admin</span>' : ""}</td><td>${esc(p.agency || "–")}</td><td>${esc(p.email)}</td><td>${esc(String(p.created_at).slice(0, 10))}</td>
+      tb.innerHTML = data.map(p => `<tr data-row="${esc(p.id)}"><td><b>${esc(p.full_name || "–")}</b>${p.is_admin ? ' <span class="pill">Admin</span>' : ""}</td><td>${esc(p.agency || "–")}</td><td>${esc(p.email)}</td><td>${esc(String(p.created_at).slice(0, 10))}</td>
         <td>${p.approved ? '<span class="pill L">Approved</span>' : '<span class="pill q">Waiting</span>'}</td>
-        <td>${p.is_admin ? "" : `<button class="btn ${p.approved ? "" : "pri"}" data-id="${esc(p.id)}" data-v="${p.approved ? 0 : 1}">${p.approved ? "Revoke" : "Approve"}</button>`}</td></tr>`).join("") || `<tr><td colspan="6" class="mut">Nobody yet.</td></tr>`;
-      tb.querySelectorAll("[data-id]").forEach(b => b.addEventListener("click", async () => {
-        b.disabled = true; const { error } = await sb.from("profiles").update({ approved: b.dataset.v === "1" }).eq("id", b.dataset.id);
-        if (error) alertBox(error.message); draw(); }));
+        <td style="white-space:nowrap">${p.is_admin ? "" : `<button class="btn ${p.approved ? "" : "pri"}" data-ap="${esc(p.id)}" data-v="${p.approved ? 0 : 1}">${p.approved ? "Revoke" : "Approve"}</button> `}
+          <button class="btn" data-pw="${esc(p.id)}" data-em="${esc(p.email)}">Set password</button>
+          ${p.is_admin ? "" : ` <button class="btn" data-del="${esc(p.id)}" data-em="${esc(p.email)}">Delete</button>`}</td></tr>`).join("") || `<tr><td colspan="6" class="mut">Nobody yet.</td></tr>`;
+      tb.querySelectorAll("[data-ap]").forEach(b => b.addEventListener("click", async () => {
+        b.disabled = true; const { error } = await sb.from("profiles").update({ approved: b.dataset.v === "1" }).eq("id", b.dataset.ap);
+        error ? note(error.message) : note(b.dataset.v === "1" ? "Approved: he can log in now." : "Access revoked.", true); draw(); }));
+      tb.querySelectorAll("[data-pw]").forEach(b => b.addEventListener("click", () => {
+        const tr = b.closest("tr"); tr.nextElementSibling?.classList.contains("pwrow") && tr.nextElementSibling.remove();
+        const pw = genPw(); const row = document.createElement("tr"); row.className = "pwrow";
+        row.innerHTML = `<td colspan="6"><form style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span>New password for <b>${esc(b.dataset.em)}</b></span>
+          <input value="${pw}" aria-label="New password" style="font-family:monospace;min-width:180px"> <button class="btn pri" type="submit">Save</button> <button class="btn" type="button" data-x>Cancel</button></form></td>`;
+        tr.after(row); row.querySelector("[data-x]").onclick = () => row.remove();
+        row.querySelector("form").addEventListener("submit", async e => { e.preventDefault(); const v = row.querySelector("input").value.trim(); const sbm = row.querySelector("[type=submit]"); sbm.disabled = true;
+          try { await callAdmin({ action: "set_password", user_id: b.dataset.pw, password: v });
+            row.innerHTML = `<td colspan="6">Saved. Send this to ${esc(b.dataset.em)}: <b style="font-family:monospace">${esc(v)}</b> <button class="btn" type="button" data-c>Copy</button> · he can change it under "My password".</td>`;
+            row.querySelector("[data-c]").onclick = async () => { try { await navigator.clipboard.writeText(`Agent Hub: https://pioneersbasket.com/agents/\nEmail: ${b.dataset.em}\nPassword: ${v}`); note("Copied.", true); } catch (err) { note("Copy blocked by the browser."); } };
+          } catch (err) { sbm.disabled = false; note(err.message); } }); }));
+      tb.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+        const tr = b.closest("tr"); if (tr.nextElementSibling?.classList.contains("pwrow")) tr.nextElementSibling.remove();
+        const row = document.createElement("tr"); row.className = "pwrow";
+        row.innerHTML = `<td colspan="6">Delete <b>${esc(b.dataset.em)}</b> and his saved players for good? <button class="btn pri" data-yes>Yes, delete</button> <button class="btn" data-x>Cancel</button></td>`;
+        tr.after(row); row.querySelector("[data-x]").onclick = () => row.remove();
+        row.querySelector("[data-yes]").onclick = async () => { try { await callAdmin({ action: "delete_user", user_id: b.dataset.del }); note("Deleted.", true); draw(); } catch (err) { note(err.message); } }; }));
     };
-    const alertBox = m => { const p = document.createElement("p"); p.className = "note"; p.textContent = m; app.appendChild(p); };
     draw();
   }
 

@@ -318,6 +318,7 @@ function route(){
   if (h.startsWith("p-") && P[h.slice(2)]) return renderPlayer(h.slice(2));
   if (h==="find") return renderFind();
   if (h==="social") return renderSocial();
+  if (window.HUB_VIEWS && HUB_VIEWS[h]) return HUB_VIEWS[h](app);
   if (h==="admin" && window.HUB_ADMIN) return HUB_ADMIN(app);
   return renderRoster();
 }
