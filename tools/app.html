@@ -137,6 +137,14 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;f
 .rvals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;font-size:14px;margin-top:8px}
 .rvals div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 0}
 .lu td:first-child{white-space:normal;min-width:15em}
+.fit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.fitc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.fitc .hd{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fitc .hd b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px;line-height:1.05}
+.fitc .sc{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:34px;font-weight:800;line-height:1}
+.fitc ul{margin:0;padding:12px 14px 14px 30px;font-size:14px;display:grid;gap:6px}
+.imp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(max-width:820px){.fit3{grid-template-columns:1fr}}
 .hist .fig{height:220px}
 tr.cur td{font-weight:700;background:var(--soft)}
 tr.hid td{opacity:.4}
@@ -192,6 +200,7 @@ let D, G, P, BYP = {}, POOL = {}, AVGZ = {};
 let ST = {roster:[], notes:{}, links:{}, hide:{}, pick:{}, brand:{mode:"pioneers",text:""}};
 let H = {players:{}};
 let SCH = {games:[]};
+let IM = null;
 const todayStr = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const fixtures = team => SCH.games.filter(f=>(f.home===team||f.away===team)&&f.date>=todayStr());
 const fxDate = f => new Date(f.date+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
@@ -443,7 +452,7 @@ function renderPlayer(pid){
     if (k==="l3") ls=played.slice(-3); if (k==="l5") ls=played.slice(-5); if (k==="w") ls=played.filter(l=>l.w); if (k==="l") ls=played.filter(l=>!l.w); if (k==="h") ls=played.filter(l=>l.h); if (k==="a") ls=played.filter(l=>!l.h);
     if (!ls.length){ toast("No games match"); return; } PS.sel=new Set(ls.map(l=>l.g)); $("#vs").value=""; syncChips(); body(pid); }));
   $("#vs").addEventListener("change",e=>{ const ls=e.target.value?played.filter(l=>l.op===e.target.value):played; PS.sel=new Set(ls.map(l=>l.g)); syncChips(); body(pid); });
-  if (!played.length){ $("#pbody").innerHTML = `<div class="empty">No minutes played yet this season.</div>`; return; }
+  if (!played.length){ $("#pbody").innerHTML = `<div class="empty">No minutes played yet this season.</div><div class="card" style="margin-top:16px" id="fitc">${fitCard(pid)}</div>`; return; }
   body(pid);
 }
 function syncChips(){ document.querySelectorAll("#chips .chip").forEach(c=>c.setAttribute("aria-pressed", PS.sel.has(+c.dataset.g))); }
@@ -535,6 +544,8 @@ function body(pid){
 
   <div class="card hist" style="margin-top:16px" id="histc">${histCard(pid,season)}</div>
 
+  <div class="card" style="margin-top:16px" id="fitc">${fitCard(pid)}</div>
+
   <div class="card" style="margin-top:16px"><h2>Game log</h2><div class="scroll"><table><thead><tr><th>Game</th><th>Date</th><th>Opp</th><th>Result</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TOV</th><th>FG</th><th>3P</th><th>FT</th><th>+/-</th><th>GmSc</th><th>Video</th></tr></thead><tbody>
    ${ls.map(l=>`<tr><td>${esc(G[l.g].label)}</td><td>${esc(G[l.g].date.slice(5))}</td><td>${l.h?"vs":"@"} ${esc(tcode(l.op))}</td><td style="color:${l.w?"var(--made)":"#dc2626"};font-weight:600">${l.w?"W":"L"} ${l.ts}-${l.os}</td><td>${mmss(l.sec)}</td><td><b>${l.pts}</b></td><td>${l.reb}</td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.tov}</td><td>${l.fgm}/${l.fga}</td><td>${l.m3}/${l.a3}</td><td>${l.ftm}/${l.fta}</td><td>${l.pm>0?"+":""}${l.pm}</td><td>${gmsc(l).toFixed(1)}</td><td>${G[l.g].yt&&G[l.g].yt.startsWith("https://")?`<a href="${esc(G[l.g].yt)}" target="_blank" rel="noopener">Watch</a>`:`<span class="mut">–</span>`}</td></tr>`).join("")}
    <tr style="font-weight:700"><td>Average</td><td></td><td></td><td>${ls.filter(l=>l.w).length}-${ls.filter(l=>!l.w).length}</td><td>${f1(s.min)}</td><td>${f1(s.pg("pts"))}</td><td>${f1(s.pg("reb"))}</td><td>${f1(s.pg("ast"))}</td><td>${f1(s.pg("stl"))}</td><td>${f1(s.pg("blk"))}</td><td>${f1(s.pg("tov"))}</td><td>${pc(s.fg)}</td><td>${pc(s.p3)}</td><td>${pc(s.ft)}</td><td>${sgn(s.pm/n)}</td><td>${f1(s.gmsc)}</td><td></td></tr></tbody></table></div>
@@ -586,6 +597,58 @@ function drawTrend(pid){
       (W>520||all.length<=8||i%2===0?`<text x="${X(i)}" y="${H-pb+16}" text-anchor="middle" font-size="11" fill="var(--mut)">${esc(tcode(l.op))}</text><text x="${X(i)}" y="${H-pb+30}" text-anchor="middle" font-size="10" fill="var(--mut)">${esc(G[l.g].label.split(" ")[0])}</text>`:""):"").join("");
     svg.innerHTML=h; };
   trendRO?.disconnect(); trendRO=new ResizeObserver(draw); trendRO.observe(svg); draw();
+}
+
+/* ---------- best team fit ---------- */
+const ordn = n => n + (["th","st","nd","rd"][(n%100-20)%10]||["th","st","nd","rd"][n%100]||"th");
+function fitCard(pid){
+  if (!IM) return `<h2>Best team fit</h2><p class="mut">Loading…</p>`;
+  const v=IM.players[pid], p=P[pid], cur=p.teams.at(-1);
+  if (!v || v[17]<60) return `<h2>Best team fit</h2><p class="mut">Not enough minutes over the last two seasons to rate ${esc(shortName(p))} yet.</p>`;
+  const pool=Object.entries(IM.players).filter(([k,x])=>x[17]>=200).map(([k,x])=>x);
+  const pct=(i,val)=>{ const a=pool.map(x=>typeof i==="function"?i(x):x[i]).filter(isFinite); return a.filter(z=>z<=val).length/a.length; };
+  const val=(i,x=v)=>typeof i==="function"?i(x):x[i];
+  const S=i=>pct(i,val(i));
+  const TP=IM.teams, TN=Object.keys(TP), N=TN.length;
+  const rank=(k,hiGood)=>{ const o=TN.slice().sort((a,b)=>hiGood?TP[b][k]-TP[a][k]:TP[a][k]-TP[b][k]); return t=>o.indexOf(t)+1; };   // 1 = best in league
+  const need=(k,hiGood)=>{ const r=rank(k,hiGood); return t=>(r(t)-1)/(N-1); };
+  const ord=(k,hiGood,t)=>`${ordn(rank(k,hiGood)(t))} of ${N}`;
+  const ast=x=>x[8]/Math.max(x[9],.5), eff=x=>x[4]*x[5];
+  const D=[
+    {k:"Shooting", s:(S(7)+S(6))/2, n:t=>(need("p3",1)(t)+need("m3g",1)(t))/2,
+      why:t=>`${t} make ${pc(TP[t].p3)} of their threes (${ord("p3",1,t)}). He shoots ${v[14]==null?"–":pc(v[14])} on ${v[16]} threes over the last two seasons.`},
+    {k:"Scoring", s:(S(0)+S(eff))/2, n:need("ortg",1),
+      why:t=>`${t} score ${f1(TP[t].ortg)} points per 100 possessions (${ord("ortg",1,t)}). His offensive impact is ${sgn(v[0])} per 100.`},
+    {k:"Playmaking", s:(S(8)+S(ast))/2, n:t=>(need("ast",1)(t)+need("tov",0)(t))/2,
+      why:t=>`${pc(TP[t].ast)} of ${t}'s baskets are assisted (${ord("ast",1,t)}). He averages ${f1(v[8])} assists per 40 minutes.`},
+    {k:"Offensive rebounding", s:S(10), n:need("orb",1),
+      why:t=>`${t} grab ${pc(TP[t].orb)} of their own misses (${ord("orb",1,t)}). He gets ${f1(v[10])} offensive rebounds per 40.`},
+    {k:"Defensive rebounding", s:S(11), n:need("drb",1),
+      why:t=>`${t} secure ${pc(TP[t].drb)} of opponents' misses (${ord("drb",1,t)}). He gets ${f1(v[11])} defensive rebounds per 40.`},
+    {k:"Rim protection", s:S(13), n:need("rimfg",0),
+      why:t=>`Opponents shoot ${pc(TP[t].rimfg)} at the rim against ${t} (${ord("rimfg",0,t)}). He blocks ${f1(v[13])} shots per 40.`},
+    {k:"Perimeter defense", s:(S(12)+S(1))/2, n:t=>(need("opp3",0)(t)+need("forced",1)(t))/2,
+      why:t=>`Opponents hit ${pc(TP[t].opp3)} from three against ${t} (${ord("opp3",0,t)}). He gets ${f1(v[12])} steals per 40.`},
+    {k:"Team defense", s:S(1), n:need("drtg",0),
+      why:t=>`${t} allow ${f1(TP[t].drtg)} points per 100 possessions (${ord("drtg",0,t)}). His defensive impact is ${sgn(v[1])} per 100.`},
+  ];
+  // compare each need with the team's own average need, so a team weak at everything doesn't top every list
+  const fit=t=>{ const raw=D.map(d=>d.n(t)), avg=raw.reduce((a,b)=>a+b,0)/raw.length; let num=0,den=0;
+    const parts=D.map((d,i)=>{ const n=Math.min(1,Math.max(0,raw[i]-.75*(avg-.5))), w=d.s*d.s; num+=w*n; den+=w; return {d,n:raw[i],m:d.s*n}; }); return {t,score:Math.round(100*num/Math.max(den,1e-9)),parts:parts.sort((a,b)=>b.m-a.m)}; };
+  const all=TN.map(fit).sort((a,b)=>b.score-a.score), others=all.filter(x=>x.t!==cur), mine=all.find(x=>x.t===cur);
+  const pO=pct(0,v[0]), pD=pct(1,v[1]), pT=pct(x=>x[0]+x[1],v[0]+v[1]);
+  const strengths=D.slice().sort((a,b)=>b.s-a.s).filter(d=>d.s>=.6).slice(0,3).map(d=>d.k.toLowerCase());
+  const small=v[17]<300;
+  return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0">Best team fit</h2><span class="sm mut">${esc(v[17])} minutes over the last two seasons${small?" · small sample":""}</span></div>
+   <div class="imp">${[["Offensive impact",v[0],pO],["Defensive impact",v[1],pD],["Total impact",v[0]+v[1],pT]].map(([l,x,q])=>`<div class="kpi"><div class="num" style="color:${x>=0?"var(--made)":"#dc2626"}">${sgn(x)}</div><div class="l">${l} per 100 poss · ${ordn(Math.round(q*100))} percentile</div></div>`).join("")}</div>
+   <p class="sm" style="margin:12px 0 0">${strengths.length?`His strengths: <b>${esc(strengths.join(", "))}</b>. `:""}The teams below need those things most this season.</p>
+   <div class="fit3">${others.slice(0,3).map(x=>{ const fg=lightTeam(x.t)?"#111":"#fff";
+     return `<div class="fitc"><div class="hd" style="background:${tc(x.t)};color:${fg}"><b>${esc(x.t)}</b><span class="sc">${x.score}</span></div>
+       <ul>${x.parts.filter(q=>q.d.s>=.5&&q.n>=.5).slice(0,3).map(q=>`<li><b>${esc(q.d.k)}.</b> ${esc(q.d.why(x.t))}</li>`).join("")||`<li>A balanced fit, no single big need.</li>`}
+       ${p.st==="F"?`<li class="mut">${TP[x.t].foreign} foreign players used this season.</li>`:""}</ul></div>`; }).join("")}</div>
+   <details style="margin-top:12px"><summary>All teams</summary><div class="scroll"><table><thead><tr><th>Team</th><th>Fit</th><th>Record</th><th>Off rtg</th><th>Def rtg</th><th>3P%</th><th>Opp 3P%</th><th>Opp at rim</th><th>Biggest match</th></tr></thead><tbody>
+     ${all.map(x=>`<tr${x.t===cur?' class="cur"':""}><td>${esc(x.t)}${x.t===cur?" (his team)":""}</td><td><b>${x.score}</b></td><td>${TP[x.t].w}-${TP[x.t].gp-TP[x.t].w}</td><td>${f1(TP[x.t].ortg)}</td><td>${f1(TP[x.t].drtg)}</td><td>${pc(TP[x.t].p3)}</td><td>${pc(TP[x.t].opp3)}</td><td>${pc(TP[x.t].rimfg)}</td><td style="text-align:left">${esc(x.parts[0].d.k)}</td></tr>`).join("")}</tbody></table></div></details>
+   <p class="note">Fit (0-100) weighs what he does best against where each team ranks this season. Impact = points per 100 possessions added on offense and saved on defense, from every lineup he played in over the last two seasons and his box score: PioneersBasket's own estimate in the spirit of LEBRON, not the official LEBRON.${mine?` His current team, ${esc(cur)}, scores ${mine.score}.`:""}</p>`;
 }
 
 /* ---------- lineups ---------- */
@@ -916,8 +979,9 @@ function caption(lang){
   if (window.HUB_GATE) { try { await window.HUB_GATE; } catch(e) { return; } }
   try {
     const emb=document.getElementById("emb-data");
-    if (emb){ D=JSON.parse(emb.textContent); try { H=JSON.parse(document.getElementById("emb-hist").textContent); } catch(e) {} try { SCH=JSON.parse(document.getElementById("emb-sched").textContent); } catch(e) {} }
+    if (emb){ D=JSON.parse(emb.textContent); try { H=JSON.parse(document.getElementById("emb-hist").textContent); } catch(e) {} try { SCH=JSON.parse(document.getElementById("emb-sched").textContent); } catch(e) {} try { IM=JSON.parse(document.getElementById("emb-impact").textContent); } catch(e) {} }
     else { const [r, rh, rs] = await Promise.all([fetch("data.json"), fetch("history.json").catch(()=>null), fetch("schedule.json").catch(()=>null)]); if (!r.ok) throw new Error(r.status);
+      fetch("impact.json").then(x=>x.ok?x.json():null).then(j=>{ if(j){ IM=j; const c=document.getElementById("fitc"); if(c&&PS.pid) c.innerHTML=fitCard(PS.pid); } }).catch(()=>{});
       D = await r.json(); try { if (rh && rh.ok) H = await rh.json(); } catch(e) {} try { if (rs && rs.ok) SCH = await rs.json(); } catch(e) {} }
   } catch(e){ $("#loading").textContent = "Could not load the season data. Reload the page."; return; }
   G=D.games; P=D.players;

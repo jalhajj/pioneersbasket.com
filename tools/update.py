@@ -174,6 +174,17 @@ def main():
     mcut = next((i for i, l in enumerate(out_lines) if l.startswith("MERGED SPELLINGS")), None)
     report["merged_spellings"] = out_lines[mcut + 1:cut] if mcut is not None and cut is not None else []
     report["unknown_status"] = unknown
+    # two-season impact ratings + team needs (needs impact_prev.json and build_impact.py next to the builder)
+    here = os.path.dirname(os.path.abspath(a.build))
+    imp_script = next((os.path.join(here, f) for f in ("build_impact.py", "agent_hub_build_impact.py") if os.path.exists(os.path.join(here, f))), None)
+    imp_prev = next((os.path.join(here, f) for f in ("impact_prev.json", "agent_hub_impact_prev.json") if os.path.exists(os.path.join(here, f))), None)
+    alias_f = os.path.join(os.path.dirname(os.path.abspath(a.status)), "player_aliases.json")
+    if imp_script and imp_prev and not r.returncode:
+        ri = subprocess.run([sys.executable, imp_script, "build", imp_prev, os.path.join(a.work, "raw"), gf, os.path.join(a.out, "data.json"), alias_f,
+                             os.path.join(a.out, "impact.json")], capture_output=True, text=True)
+        report["impact"] = (ri.stdout.strip().splitlines() or [""])[-1] if not ri.returncode else "FAILED: " + ri.stderr[-300:]
+    else:
+        report["impact"] = "skipped (impact files not found)"
     schedule.sort(key=lambda s: s.get("utc") or s["date"])
     json.dump(dict(updated=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), games=schedule), open(os.path.join(a.out, "schedule.json"), "w"), separators=(",", ":"))
     # update known

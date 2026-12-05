@@ -10,8 +10,9 @@ head = ('<meta name="robots" content="noindex,nofollow">\n<script src="config.js
         '<script src="auth.js"></script>\n</head>')
 s = s.replace("</head>", head, 1).replace("<title>FLB Agent Hub</title>", "<title>Agent Hub · PioneersBasket</title>", 1)
 open(os.path.join(ag, "index.html"), "w").write(s)
-for f in ("data.json", "history.json", "schedule.json", "pioneers.png", "league.png"):
-    shutil.copy(os.path.join(site, f), os.path.join(ag, f))
+for f in ("data.json", "history.json", "schedule.json", "impact.json", "pioneers.png", "league.png"):
+    if os.path.exists(os.path.join(site, f)):
+        shutil.copy(os.path.join(site, f), os.path.join(ag, f))
 cfg = os.path.join(ag, "config.js")
 if not os.path.exists(cfg):
     open(cfg, "w").write('// Fill in from Supabase: Project Settings > API (the "anon public" key is safe to publish).\n'
