@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Copy the Agent Hub into the website repo as /agents (Supabase login in front).
+python make_web.py SITE_DIR WEB_REPO_DIR"""
+import sys, shutil, os
+site, web = sys.argv[1], sys.argv[2]
+ag = os.path.join(web, "agents"); os.makedirs(ag, exist_ok=True)
+s = open(os.path.join(site, "index.html")).read()
+head = ('<meta name="robots" content="noindex,nofollow">\n<script src="config.js"></script>\n'
+        '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>\n'
+        '<script src="auth.js"></script>\n</head>')
+s = s.replace("</head>", head, 1).replace("<title>FLB Agent Hub</title>", "<title>Agent Hub · PioneersBasket</title>", 1)
+open(os.path.join(ag, "index.html"), "w").write(s)
+for f in ("data.json", "history.json", "schedule.json", "pioneers.png", "league.png"):
+    shutil.copy(os.path.join(site, f), os.path.join(ag, f))
+cfg = os.path.join(ag, "config.js")
+if not os.path.exists(cfg):
+    open(cfg, "w").write('// Fill in from Supabase: Project Settings > API (the "anon public" key is safe to publish).\n'
+                         'window.PB_CONFIG = { supabaseUrl: "", supabaseAnonKey: "" };\n')
+# home page hero: every made three of the season (and counts), small file
+import json
+d = json.load(open(os.path.join(site, "data.json")))
+played = [l for l in d["lines"] if not l.get("dnp")]
+threes = [[s[0], s[1]] for l in played for s in l["sh"] if s[2] == 1 and s[3] == 1]
+made = sum(1 for l in played for s in l["sh"] if s[2] == 1)
+os.makedirs(os.path.join(web, "assets"), exist_ok=True)
+json.dump({"games": len(d["games"]), "made": made, "threes": threes}, open(os.path.join(web, "assets", "hero.json"), "w"), separators=(",", ":"))
+print("ok", len(d["games"]), "games", len(threes), "threes")
