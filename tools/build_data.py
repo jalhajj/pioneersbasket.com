@@ -42,6 +42,62 @@ def subidx(s):
         SUB[s] = len(SUB)
     return SUB[s]
 
+# ---------- one player, one name: merge spellings (same team + same shirt number + close name), aliases decide the display name
+import difflib, unicodedata
+def fold(x):
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKD", x or "").encode("ascii", "ignore").decode().lower().strip())
+def rawpid(first, fam):
+    return re.sub(r"[^a-z0-9]+", "-", f"{norm(first)} {norm(fam)}".lower()).strip("-")
+ALIAS = {}
+for fn in ("player_aliases.json", "name_fixes.json"):
+    fp = os.path.join(os.path.dirname(os.path.abspath(status_f)), fn)
+    if os.path.exists(fp):
+        ALIAS.update(json.load(open(fp)))
+alias_targets = {fold(v) for v in ALIAS.values()}
+parent = {}
+def find(x):
+    while parent.setdefault(x, x) != x:
+        parent[x] = parent[parent[x]]; x = parent[x]
+    return x
+def union(a, b):
+    ra, rb = find(a), find(b)
+    if ra != rb: parent[rb] = ra
+seen_names, apps, slots = {}, collections.Counter(), collections.defaultdict(set)
+for label, gid, date, yt, final in GAMES:
+    dd = json.load(open(os.path.join(raw, f"{gid}.json")))
+    for k in ("1", "2"):
+        for p in dd["tm"][k]["pl"].values():
+            first, fam = norm(p.get("firstName")), norm(p.get("familyName"))
+            rp = rawpid(first, fam); find(rp)
+            seen_names[rp] = (first, fam)
+            if mins(p.get("sMinutes")) > 0: apps[rp] += 1
+            slots[(norm(dd["tm"][k]["name"]), str(p.get("shirtNumber", "")))].add(rp)
+for a, b in ALIAS.items():
+    pa, pb = rawpid(*(a.split(" ", 1) + [""])[:2]), rawpid(*(b.split(" ", 1) + [""])[:2])
+    if pa in seen_names or pb in seen_names:
+        union(pa, pb)
+MERGES = []
+for (team, no), rps in slots.items():
+    rps = sorted(rps)
+    for i, a in enumerate(rps):
+        for b in rps[i + 1:]:
+            na, nb = " ".join(seen_names[a]), " ".join(seen_names[b])
+            fa, fb = fold(seen_names[a][1]), fold(seen_names[b][1])
+            r = difflib.SequenceMatcher(None, fold(na), fold(nb)).ratio()
+            if r >= 0.75 or (fa == fb and fold(seen_names[a][0])[:1] == fold(seen_names[b][0])[:1]):
+                if find(a) != find(b): MERGES.append(f"{team} #{no}: {na} = {nb}")
+                union(a, b)
+groups = collections.defaultdict(list)
+for rp in seen_names: groups[find(rp)].append(rp)
+CANON = {}
+for members in groups.values():
+    pref = [m for m in members if fold(" ".join(seen_names[m])) in alias_targets]
+    best = (pref or sorted(members, key=lambda m: (-apps[m], -len(" ".join(seen_names[m])))))[0]
+    for m in members: CANON[m] = best
+ALT = collections.defaultdict(list)
+for m, c in CANON.items():
+    if m != c: ALT[c].append(m)
+
 players = {}   # pid -> info
 lines = []
 games_out = []
@@ -64,9 +120,15 @@ for label, gid, date, yt, final in GAMES:
     for k in ("1", "2"):
         for pno, p in T[k]["pl"].items():
             first, fam = norm(p.get("firstName")), norm(p.get("familyName"))
-            pid = re.sub(r"[^a-z0-9]+", "-", f"{first} {fam}".lower()).strip("-")
+            pid = CANON.get(rawpid(first, fam), rawpid(first, fam))
             pid_of[(int(k), int(pno))] = pid
-            info = players.setdefault(pid, dict(first=first, family=fam, teams=[], st=status_of(first, fam), pos="", no=""))
+            cf, cfam = seen_names.get(pid, (first, fam))
+            if pid not in players:
+                st = status_of(cf, cfam)
+                for alt in ALT.get(pid, []):
+                    if st == "?": st = status_of(*seen_names[alt])
+                players[pid] = dict(first=cf, family=cfam, teams=[], st=st, pos="", no="", alt=ALT.get(pid, []))
+            info = players[pid]
             if names[k] not in info["teams"]:
                 info["teams"].append(names[k])
             if p.get("playingPosition"):
@@ -258,10 +320,12 @@ for label, gid, date, yt, final in GAMES:
             lines.append(L)
 
 import time as _t
-out = dict(built=_t.strftime("%Y-%m-%d"), games=games_out, players=players, lines=lines, sub=list(SUB), lu=[list(k) for k in LU_IDX],
+alias_out = {m: c for m, c in CANON.items() if m != c}
+out = dict(alias=alias_out, built=_t.strftime("%Y-%m-%d"), games=games_out, players=players, lines=lines, sub=list(SUB), lu=[list(k) for k in LU_IDX],
            teams=sorted(teams))
 json.dump(out, open(out_f, "w"), separators=(",", ":"), ensure_ascii=False)
 print("games", len(games_out), "players", len(players), "lines", len(lines), "bytes", os.path.getsize(out_f))
+print("MERGED SPELLINGS:", len(MERGES)); print("\n".join(MERGES))
 unk = sorted({f'{v["first"]} {v["family"]} ({v["teams"][0]})' for pid, v in players.items()
               if v["st"] == "?" and any(l["p"] == pid and l.get("sec") for l in lines)})
 print("UNKNOWN STATUS (played):", len(unk)); print("\n".join(unk))

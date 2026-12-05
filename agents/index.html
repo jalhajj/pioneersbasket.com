@@ -213,7 +213,7 @@ function save(){
 }
 async function connect(){
   if (window.HUB_BACKEND){ // website build: each agent's list comes from his own account
-    try { const v = await HUB_BACKEND.load() || {}; ST.roster = Array.isArray(v.roster)?v.roster:[]; ST.notes=v.notes||{}; ST.links=v.links||{}; ST.hide=v.hide||{}; ST.pick=v.pick||{}; ST.brand=v.brand||{mode:"pioneers",text:""}; } catch(e) { toast("Could not load your saved players"); }
+    try { const v = await HUB_BACKEND.load() || {}; ST.roster = Array.isArray(v.roster)?v.roster:[]; ST.notes=v.notes||{}; ST.links=v.links||{}; ST.hide=v.hide||{}; ST.pick=v.pick||{}; ST.brand=v.brand||{mode:"pioneers",text:""}; window.__fixRoster&&window.__fixRoster(); } catch(e) { toast("Could not load your saved players"); }
     route(); return;
   }
   try {
@@ -224,7 +224,7 @@ async function connect(){
       dbRef = db.doc(`data/users/${uid}/hub`);
       const r = await dbRef.get();
       const v = r && (typeof r.data === "function" ? r.data() : (r.data ?? r));
-      if (v && Array.isArray(v.roster)) { ST.roster = v.roster; ST.notes = v.notes||{}; ST.links = v.links||{}; ST.hide = v.hide||{}; ST.pick = v.pick||ST.pick||{}; ST.brand = v.brand||ST.brand; route(); }
+      if (v && Array.isArray(v.roster)) { ST.roster = v.roster; ST.notes = v.notes||{}; ST.links = v.links||{}; ST.hide = v.hide||{}; ST.pick = v.pick||ST.pick||{}; ST.brand = v.brand||ST.brand; window.__fixRoster&&window.__fixRoster(); route(); }
       else if (ST.roster.length) save();
     }
   } catch(e) { /* stays local */ }
@@ -357,11 +357,10 @@ function renderRoster(){
      <a class="btn" style="margin-left:auto;text-decoration:none;display:inline-flex;align-items:center" href="#social" data-tpl="result" data-pid="${esc(best.pid)}" data-g="${best.l.g}">Make the post</a></div>`:""}
    ${(()=>{ const tms=new Set(r.map(pid=>P[pid].teams.at(-1))); const up=SCH.games.filter(f=>f.date>=todayStr()&&(tms.has(f.home)||tms.has(f.away))).slice(0,6);
      return up.length?`<div class="card" style="margin-bottom:20px"><h3>Coming up for your players</h3><div class="scroll"><table><tbody>${up.map(f=>{ const who=r.filter(pid=>[f.home,f.away].includes(P[pid].teams.at(-1))).map(pid=>shortName(P[pid])).join(", ");
-       return `<tr><td><b>${esc(fxDate(f))}</b> · ${esc(f.time)}</td><td style="text-align:left">${esc(f.home)} vs ${esc(f.away)}</td><td class="mut" style="text-align:left">${esc(f.venue)}</td><td style="text-align:left">${esc(who)}</td></tr>`; }).join("")}</tbody></table></div><p class="note">Round ${up[0].round} onwards · tip-off times are Beirut time · schedule from the LeBasket app.</p></div>`:""; })()}
+       return `<tr><td><b>${esc(fxDate(f))}</b> · ${esc(f.time)}</td><td style="text-align:left">${esc(f.home)} vs ${esc(f.away)}</td><td class="mut" style="text-align:left">${esc(f.venue)}</td><td style="text-align:left">${esc(who)}</td></tr>`; }).join("")}</tbody></table></div><p class="note">Round ${up[0].round} onwards · tip-off times are Beirut time.</p></div>`:""; })()}
    ${r.length?`<div class="pcards">${r.map(card).join("")}</div>`:
    `<div class="empty"><h2>No players yet</h2><p class="mut">Add the players you represent. Each agent sees only their own list.</p>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn pri" style="text-decoration:none;display:inline-flex;align-items:center" href="#find">Find players</a><button class="btn" id="demo">Load a sample list</button></div></div>`}
-   <p class="note">Stats from the official FIBA LiveStats feeds of every FLB 2026-27 game played so far. Local/foreign flags by PioneersBasket.</p>`;
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn pri" style="text-decoration:none;display:inline-flex;align-items:center" href="#find">Find players</a><button class="btn" id="demo">Load a sample list</button></div></div>`}`;
   $("#demo")?.addEventListener("click",()=>{ const top=POOL.A.slice().sort((a,b)=>b.s.gmsc-a.s.gmsc); ST.roster=[...top.filter(x=>x.st==="L").slice(0,4),...top.filter(x=>x.st==="F").slice(0,2)].map(x=>x.pid); save(); route(); });
   app.querySelector("[data-tpl]")?.addEventListener("click",e=>{ const a=e.currentTarget; SO.pid=a.dataset.pid; SO.tpl="result"; SO.g=+a.dataset.g; });
 }
@@ -407,7 +406,7 @@ function courtSVG(dots){
    <line x1="66" y1="12" x2="84" y2="12" stroke-width="1.6"/></g><circle cx="${bx}" cy="${by}" r="2.3" fill="none" stroke="var(--acc)" stroke-width=".9"/>`;
   return `<svg class="court" viewBox="0 0 150 140" role="img" aria-label="Half-court chart">${lines}${dots}</svg>`;
 }
-const cxy = (x,y) => [(y*1.5).toFixed(1), (x*2.8).toFixed(1)]; // Genius % -> dm (across, depth)
+const cxy = (x,y) => [(y*1.5).toFixed(1), (x*2.8).toFixed(1)]; // court % -> dm (across, depth)
 
 /* ---------- hex shot chart ---------- */
 const HEXR=6.2;
@@ -496,14 +495,14 @@ function body(pid){
       ${src.map(([nm,v])=>`<div class="bar"><span>${nm}</span><span class="t"><i style="width:${v/pts*100}%;background:var(--acc)"></i></span><span class="v">${Math.round(v/pts*100)}% <span class="mut" style="font-weight:400">${v}</span></span></div>`).join("")}
       <div style="height:8px"></div>
       ${typ.map(([nm,v])=>`<div class="bar"><span>${nm}</span><span class="t"><i style="width:${v/pts*100}%"></i></span><span class="v">${Math.round(v/pts*100)}% <span class="mut" style="font-weight:400">${v}</span></span></div>`).join("")}
-      <p class="note">Share of his ${s.pts} points. Fast break, paint and second-chance points are the official feed numbers. *Off turnovers counts field goals only (the feed does not tag free throws).</p></div>
+      <p class="note">Share of his ${s.pts} points. *Off turnovers counts field goals only.</p></div>
     <div class="card"><h2>On / off court</h2>
       <div class="onoff"><div><div class="mut sm">Team net rating, him on</div><div class="num" style="color:${s.onN>=0?"var(--made)":"#dc2626"}">${sgn(s.onN)}</div></div>
        <div><div class="mut sm">Him off</div><div class="num">${sgn(s.offN)}</div></div><div><div class="mut sm">Swing</div><div class="num" style="color:var(--acc)">${sgn(s.onN-s.offN)}</div></div></div>
       <div class="scroll" style="margin-top:10px"><table><thead><tr><th></th><th>Minutes</th><th>Off rtg</th><th>Def rtg</th><th>Net</th></tr></thead><tbody>
        <tr><td>On court</td><td>${f0(s.on[0]/60)}</td><td>${f1(s.onO)}</td><td>${f1(s.onD)}</td><td>${sgn(s.onN)}</td></tr>
        <tr><td>Off court</td><td>${f0(s.offSec/60)}</td><td>${f1(s.offO)}</td><td>${f1(s.offD)}</td><td>${sgn(s.offN)}</td></tr></tbody></table></div>
-      <p class="note">Points scored and allowed per 100 possessions, rebuilt from the play-by-play substitutions. Raw plus-minus: ${sgn(s.pm)} total.</p></div>
+      <p class="note">Points scored and allowed per 100 possessions with him on and off the court. Raw plus-minus: ${sgn(s.pm)} total.</p></div>
    </div>
   </div>
 
@@ -526,7 +525,7 @@ function body(pid){
     ${[["True shooting %",pc(s.ts),"Points per shooting possession, free throws included"],["Effective FG %",pc(s.efg),"FG% with threes worth 1.5"],["Usage %",pc(s.usg),"Share of team plays he finishes while on court"],
        ["Assist %",pc(s.astp),"Teammate baskets he assisted while on court"],["Turnover %",pc(s.tovp),"Turnovers per 100 plays he uses"],["AST / TO",f1(s.ato),""],
        ["Off. rebound %",pc(s.orbp),""],["Def. rebound %",pc(s.drbp),""],["Steal %",pc(s.stlp),"Opponent possessions he ends with a steal"],["Block %",pc(s.blkp),"Opponent 2-pt attempts he blocks"],
-       ["3-pt attempt rate",pc(s.r3),"Share of his shots from three"],["Free-throw rate",f1(s.ftr*100),"FTA per 100 FGA"],["PIR",f1(s.pir),"FIBA efficiency per game"],["Game score",f1(s.gmsc),"Hollinger game score per game"],
+       ["3-pt attempt rate",pc(s.r3),"Share of his shots from three"],["Free-throw rate",f1(s.ftr*100),"FTA per 100 FGA"],["PIR",f1(s.pir),"Efficiency rating per game"],["Game score",f1(s.gmsc),"Hollinger game score per game"],
        ["Points per 40",f1(s.per40("pts")),""],["Fouls drawn",f1(s.pg("fd")),"per game"]].map(([a,b,c])=>`<tr><td>${a}<div class="sm mut" style="white-space:normal">${c}</div></td><td class="num" style="font-size:20px;font-weight:700">${b}</td></tr>`).join("")}</tbody></table></div></div>
    <div class="grid">
     <div class="card"><h2>Points by quarter</h2>${["Q1","Q2","Q3","Q4","OT"].map((q,i)=>i<4||s.q[4]?`<div class="bar"><span>${q}</span><span class="t"><i style="width:${s.q[i]/Math.max(...s.q,1)*100}%;background:var(--acc)"></i></span><span class="v">${f1(s.q[i]/n)}</span></div>`:"").join("")}<p class="note">Average points per game in each quarter.</p></div>
@@ -617,7 +616,7 @@ function luCard(pid,ls){
      ${PS.luG!=="sel"||PS.luO||PS.luT||PS.luW?`<button class="btn" id="luR" style="align-self:flex-end;min-height:38px;padding:4px 12px;font-size:14px">Reset</button>`:""}</div>
     <p class="sm mut" style="margin:8px 0 0">${use.length} game${use.length===1?"":"s"} · ${mmss(use.reduce((a,l)=>a+l.sec,0))} played by ${esc(shortName(p))}</p>
     <div class="scroll" style="margin-top:6px"><table><thead><tr><th>${PS.lu==="5"?"With him on court":"Teammate"}</th><th>MIN</th><th>Pts for</th><th>Pts against</th><th>+/-</th><th>Off rtg</th><th>Def rtg</th><th>Net</th></tr></thead><tbody>${luRows(pid,use)}</tbody></table></div>
-    <p class="note">Rebuilt from the play-by-play substitutions. Ratings are points per 100 possessions; units with very few minutes swing a lot, so "best net" only lists ${PS.lu==="5"?"units with 10+ minutes":"pairs with 20+ minutes"}.</p>`;
+    <p class="note">Ratings are points per 100 possessions; units with very few minutes swing a lot, so "best net" only lists ${PS.lu==="5"?"units with 10+ minutes":"pairs with 20+ minutes"}.</p>`;
 }
 function bindLu(pid,ls){
   const box=$("#luc"); if(!box) return;
@@ -664,7 +663,11 @@ function drawRadar(pid,s){
 /* ---------- past seasons ---------- */
 const HK = ["season","team","gp","sec","pts","reb","ast","stl","blk","tov","fgm","fga","m3","a3","ftm","fta","orb","drb","pf","fd","blkr"];
 function histRows(pid,season){
-  const rows=(H.players[pid]||[]).map(r=>Object.fromEntries(HK.map((k,i)=>[k,r[i]])));
+  const bySeason={};
+  for (const id of [pid,...(P[pid].alt||[])]) for (const r of (H.players[id]||[])){ const o=Object.fromEntries(HK.map((k,i)=>[k,r[i]]));
+    const t=bySeason[o.season]; if(!t){ bySeason[o.season]=o; continue; }
+    for (const k of HK.slice(2)) t[k]+=o[k]; if (!t.team.split(" / ").includes(o.team)) t.team+=" / "+o.team; }
+  const rows=Object.values(bySeason).sort((a,b)=>a.season.localeCompare(b.season));
   const p=P[pid]; rows.push({season:"2026-27",team:p.teams.join(" / "),cur:1,gp:season.gp,sec:season.sec,pts:season.pts,reb:season.reb,ast:season.ast,stl:season.stl,blk:season.blk,tov:season.tov,
     fgm:season.fgm,fga:season.fga,m3:season.m3,a3:season.a3,ftm:season.ftm,fta:season.fta,orb:season.orb,drb:season.drb,pf:season.pf,fd:season.fd,blkr:season.blkr});
   for (const r of rows){ r.hid=!r.cur&&(ST.hide[pid]||[]).includes(r.season); const g=r.gp||NaN;
@@ -682,7 +685,7 @@ function histCard(pid,season){
    <div class="scroll"><table><thead><tr><th>Season</th><th>Team</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG%</th><th>3P%</th><th>FT%</th><th>TS%</th><th>PIR</th><th></th></tr></thead><tbody>
    ${rows.slice().reverse().map(r=>`<tr class="${r.cur?"cur":""} ${r.hid?"hid":""}"><td>${esc(r.season)}</td><td>${esc(r.team)}</td><td>${r.gp}</td><td>${f1(r.mpg)}</td><td>${f1(r.ppg)}</td><td>${f1(r.rpg)}</td><td>${f1(r.apg)}</td><td>${f1(r.stl/r.gp)}</td><td>${f1(r.blk/r.gp)}</td><td>${pc(r.fg)}</td><td>${pc(r.p3)}</td><td>${pc(r.ft)}</td><td>${pc(r.ts)}</td><td>${f1(r.pir)}</td>
      <td>${r.cur?"":`<button class="btn" data-hide="${esc(r.season)}" style="min-height:32px;padding:2px 10px;font-size:13px">${r.hid?"Show":"Not him"}</button>`}</td></tr>`).join("")}</tbody></table></div>
-   <p class="note">Per game, regular season and playoffs, from the official FIBA LiveStats feeds of the Lebanese first division since 2016-17 (2019-20 stopped after 18 games). Past seasons are matched by name: press "Not him" to drop a season that belongs to a namesake. 2026-27 so far is highlighted.</p>`;
+   <p class="note">Per game, regular season and playoffs, Lebanese first division since 2016-17 (2019-20 stopped after 18 games). Past seasons are matched by name: press "Not him" to drop a season that belongs to a namesake. 2026-27 so far is highlighted.</p>`;
 }
 let histRO;
 function bindHist(pid,season){
@@ -719,7 +722,7 @@ function renderSocial(){
   const team=P[SO.pid].teams.at(-1);
   if (SO.fxFor!==SO.pid){ SO.fxFor=SO.pid; const f=fixtures(team)[0]; if (f){ SO.fx=SCH.games.indexOf(f); SO.opp=f.home===team?f.away:f.home; SO.date=f.date; SO.time=f.time; SO.venue=f.venue; } else { SO.fx=-1; SO.opp=D.teams.find(t=>t!==team); } }
   if (!SO.opp) SO.opp=D.teams.find(t=>t!==team);
-  app.innerHTML = `<h1>Social studio</h1><p class="mut" style="margin-top:0">Posts for your players' pages, built from the official numbers. 1080×1350, ready for Instagram.</p>
+  app.innerHTML = `<h1>Social studio</h1><p class="mut" style="margin-top:0">Posts for your players' pages. 1080×1350, ready for Instagram.</p>
   <div class="studio" style="margin-top:16px"><div>
    <label>Player</label><div id="sp"></div>
    <p class="note">${ids.length?"Your players come first; type any name or team to find someone else.":"Type a name or a team. Add your players in Find players to see them first."}</p>
@@ -921,6 +924,9 @@ function caption(lang){
       D = await r.json(); try { if (rh && rh.ok) H = await rh.json(); } catch(e) {} try { if (rs && rs.ok) SCH = await rs.json(); } catch(e) {} }
   } catch(e){ $("#loading").textContent = "Could not load the season data. Reload the page."; return; }
   G=D.games; P=D.players;
+  const AL=D.alias||{}; const fixIds=a=>[...new Set((a||[]).map(x=>AL[x]||x))];
+  window.__fixRoster=()=>{ ST.roster=fixIds(ST.roster); for (const k of ["notes","links","hide"]) for (const old in (ST[k]||{})) if (AL[old]&&!ST[k][AL[old]]){ ST[k][AL[old]]=ST[k][old]; delete ST[k][old]; } };
+  window.__fixRoster();
   for (const l of D.lines) (BYP[l.p]=BYP[l.p]||[]).push(l);
   for (const k in BYP) BYP[k].sort((a,b)=>G[a.g].date.localeCompare(G[b.g].date)||a.g-b.g);
   buildPools(); if (window.HUB_BACKEND) { await connect(); } else { route(); connect(); }

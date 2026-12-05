@@ -63,7 +63,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cy);outline-offset:
     <p class="kicker">Independent basketball analytics · Lebanon</p>
     <h1>Lebanese basketball, <em>told through data</em></h1>
     <p class="ar" lang="ar">كرة السلة اللبنانية بالأرقام</p>
-    <p class="lead">Reels, breakdowns and stories from the Lebanese league, the Cedars and Arab basketball, built from every possession of the official play-by-play.</p>
+    <p class="lead">Reels, breakdowns and stories from the Lebanese league, the Cedars and Arab basketball, built from every possession of every game.</p>
     <div class="cta"><a class="btn pri" href="#reels">Watch the reels</a><a class="btn" href="https://www.instagram.com/pioneersbasket/" target="_blank" rel="noopener">Follow @pioneersbasket</a></div>
   </div>
   <figure class="burst" style="margin:0"><svg id="burst" viewBox="0 0 150 140" role="img" aria-label="Every made three-pointer of the season flying into one hoop"></svg>
@@ -92,7 +92,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cy);outline-offset:
     <article class="card"><span class="tag">Documentaries</span><h3>Our history</h3><p>Talking-head documentaries on Lebanese basketball: the 1998 Pan Arab Championship, and the road to the 2002 World Championship through Shanghai 2001.</p></article>
     <article class="card"><span class="tag">Scouting</span><h3>Scouting reports</h3><p>Opponent and player reports before big windows, like Japan's players ahead of Lebanon's November 2026 World Cup qualifiers.</p></article>
     <article class="card"><span class="tag">Volunteer</span><h3>Lebanese Cedars</h3><p>I run the national team's official WhatsApp channel and Instagram page as a volunteer.</p></article>
-    <article class="card wide"><span class="soon">Coming soon</span><span class="tag">Chatbot</span><h3>Abou Stat · أبو ستات</h3><p>Ask any question about the Lebanese league since 2016-17 and get the answer from the official numbers.</p></article>
+    <article class="card wide"><span class="soon">Coming soon</span><span class="tag">Chatbot</span><h3>Abou Stat · أبو ستات</h3><p>Ask any question about the Lebanese league since 2016-17 and get the answer in seconds.</p></article>
   </div>
 </div></section>
 
@@ -147,8 +147,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cy);outline-offset:
 <section class="band about" id="about" style="background:var(--bg2)"><div class="wrap">
   <div><p class="kicker">About</p><h2>Built from scratch, for the game we grew up with</h2></div>
   <div>
-    <p>PioneersBasket is an independent basketball analytics platform, made by Jad. I grew up in Lebanon, played the game, and now turn the official play-by-play of every Lebanese league game into numbers people can actually enjoy.</p>
-    <p>Every stat on the page is checked against the official feeds. Every reel starts from the data: who scored, from where, with whom on the floor, and what it means for the season.</p>
+    <p>PioneersBasket is an independent basketball analytics platform, made by Jad. I grew up in Lebanon, played the game, and now turn every Lebanese league game into numbers people can actually enjoy.</p>
+    <p>Every stat is checked before it goes out. Every reel starts from the data: who scored, from where, with whom on the floor, and what it means for the season.</p>
     <p class="ar" lang="ar">منصة مستقلة لتحليل كرة السلة اللبنانية والعربية بالأرقام.</p>
   </div>
 </div></section>
@@ -178,7 +178,7 @@ const CONTACT_EMAIL = ""; // e.g. "hello@pioneersbasket.com"
 if (CONTACT_EMAIL) $("#mail").innerHTML = `<a class="btn" href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>`;
 $("#yr").textContent = new Date().getFullYear();
 
-/* hero: every made three flies into the hoop (coordinates from the official feeds, half court in decimetres) */
+/* hero: every made three flies into the hoop (half court in decimetres) */
 const svg = $("#burst");
 const court = `<g fill="none" stroke="#1f3a3a" stroke-width=".7"><rect x=".4" y=".4" width="149.2" height="139.2" rx="2"/><rect x="50.5" y="0" width="49" height="58"/>
   <path d="M57 58 A18 18 0 0 0 93 58"/><path d="M9 0 V29.9 A67.5 67.5 0 0 0 141 29.9 V0"/><path d="M62.5 15.75 A12.5 12.5 0 0 0 87.5 15.75"/><path d="M57 140 A18 18 0 0 1 93 140"/></g>

@@ -168,7 +168,11 @@ def main():
     # rebuild dataset with the toolkit script
     r = subprocess.run([sys.executable, a.build, os.path.join(a.work, "raw"), gf, a.status, os.path.join(a.out, "data.json")], capture_output=True, text=True)
     report["build"] = r.stdout.strip().splitlines()[:1] + ([r.stderr[-500:]] if r.returncode else [])
-    unknown = [l for l in r.stdout.splitlines()[2:] if l.strip()] if "UNKNOWN STATUS" in r.stdout else []
+    out_lines = r.stdout.splitlines()
+    cut = next((i for i, l in enumerate(out_lines) if l.startswith("UNKNOWN STATUS")), None)
+    unknown = [l for l in out_lines[cut + 1:] if l.strip()] if cut is not None else []
+    mcut = next((i for i, l in enumerate(out_lines) if l.startswith("MERGED SPELLINGS")), None)
+    report["merged_spellings"] = out_lines[mcut + 1:cut] if mcut is not None and cut is not None else []
     report["unknown_status"] = unknown
     schedule.sort(key=lambda s: s.get("utc") or s["date"])
     json.dump(dict(updated=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), games=schedule), open(os.path.join(a.out, "schedule.json"), "w"), separators=(",", ":"))
