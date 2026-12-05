@@ -3,7 +3,19 @@
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 23 players 163 lines 531 bytes 537354"
+  "games 23 players 138 lines 531 bytes 532657"
+ ],
+ "merged_spellings": [
+  "Beirut #5: Omar Tabesh = Omar Tabsh",
+  "Chabeb El Batroun #33: Alex Alia = Alex El Alya",
+  "Antonine #5: Rayan El Khoury = Rayan Khoury",
+  "Antonine #13: Wadih Saoud = Wadih Souaed",
+  "Atlas #3: Karl Licha El Khoury = Karl Lichaa El Khoury",
+  "Atlas #55: Georges Choueiry = Georges El Choueiry",
+  "Beirut #23: Michael Antonio Frazier = Michael Frazier",
+  "Antonine #15: Alain Akiki = Allen Akiki",
+  "Sagesse #7: Albert English = Albert James English",
+  "Atlas #20: Elias Sebaali = Elias Sebaaly"
  ],
  "unknown_status": [
   "Marwan Ziade (N.S.A)",
