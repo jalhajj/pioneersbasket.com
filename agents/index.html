@@ -664,7 +664,8 @@ function drawRadar(pid,s){
 const HK = ["season","team","gp","sec","pts","reb","ast","stl","blk","tov","fgm","fga","m3","a3","ftm","fta","orb","drb","pf","fd","blkr"];
 function histRows(pid,season){
   const bySeason={};
-  for (const id of [pid,...(P[pid].alt||[])]) for (const r of (H.players[id]||[])){ const o=Object.fromEntries(HK.map((k,i)=>[k,r[i]]));
+  const seenRow=new Set();
+  for (const id of [pid,...(P[pid].alt||[])]) for (const r of (H.players[id]||[])){ const key=JSON.stringify(r); if (seenRow.has(key)) continue; seenRow.add(key); const o=Object.fromEntries(HK.map((k,i)=>[k,r[i]]));
     const t=bySeason[o.season]; if(!t){ bySeason[o.season]=o; continue; }
     for (const k of HK.slice(2)) t[k]+=o[k]; if (!t.team.split(" / ").includes(o.team)) t.team+=" / "+o.team; }
   const rows=Object.values(bySeason).sort((a,b)=>a.season.localeCompare(b.season));
