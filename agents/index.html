@@ -216,6 +216,7 @@ const LGI = () => LEAGUES.find(x=>x.code===CUR)||FLBMETA;
 const lgOf = pid => { const i=String(pid||"").indexOf(":"); return i>0?String(pid).slice(0,i):"flb"; };
 const SPAN = () => LGI().impact_span||"the last two seasons", SPAN2 = () => LGI().impact_span||"last two seasons";
 const tc = t => (TEAM[t]||["#444"])[0], tcode = t => (TEAM[t]||[0,(t||"").slice(0,3).toUpperCase()])[1];
+const lightHex = c => { const h=String(c||"#444").slice(1); const [r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); return (r*299+g*587+b*114)/1000>150; };
 const lightTeam = t => { const h=tc(t).slice(1); const [r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); return (r*299+g*587+b*114)/1000>150; };
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
@@ -651,6 +652,7 @@ function body(pid){
   bindLu(pid,ls); bindReport(pid);
   document.querySelectorAll("[data-rep]").forEach(b=>b.addEventListener("click",()=>{ PS.rep=+b.dataset.rep; PS.repOpen=true; $("#mrc").outerHTML=reportCard(pid); bindReport(pid); $("#mrc").scrollIntoView({behavior:"smooth",block:"start"}); }));
   if (LGI().hist) bindHist(pid,season);
+  $("#fitc")?.addEventListener("click",e=>{ const b=e.target.closest("[data-fitl]"); if(!b) return; PS.fitL=b.dataset.fitl; $("#fitc").innerHTML=fitCard(pid); });
   $("#nt").addEventListener("input",e=>{ ST.notes[pid]=e.target.value; save(); });
   $("#cpc").addEventListener("click",async()=>{ const txt=ls.map(l=>`${G[l.g].label} ${l.h?"vs":"@"} ${l.op}${G[l.g].yt?" "+G[l.g].yt:""}\n`+l.mo.slice().sort((a,b)=>a[0]-b[0]||b[1].localeCompare(a[1])).map(m=>`  Q${m[0]} ${m[1]}  ${m[2]}  ${m[3]}`).join("\n")).join("\n\n");
     try { await navigator.clipboard.writeText(`${fullName(p)} — clip list\n\n`+txt); toast("Clip list copied"); } catch(e){ toast("Copy blocked by the browser"); } });
@@ -977,52 +979,58 @@ function renderPublic(){
 const ordn = n => n + (["th","st","nd","rd"][(n%100-20)%10]||["th","st","nd","rd"][n%100]||"th");
 function fitCard(pid){
   if (!IM) return `<h2>Best team fit</h2><p class="mut">Loading…</p>`;
-  const v=IM.players[pid], p=P[pid], cur=p.teams.at(-1);
+  const v=IM.players[pid], p=P[pid], cur=p.teams.at(-1), home=CUR==="flb";
   if (!v || v[17]<60) return `<h2>Best team fit</h2><p class="mut">Not enough minutes over ${SPAN()} to rate ${esc(shortName(p))} yet.</p>`;
+  // his strengths: percentiles within his own league
   const pool=Object.entries(IM.players).filter(([k,x])=>x[17]>=200).map(([k,x])=>x);
   const pct=(i,val)=>{ const a=pool.map(x=>typeof i==="function"?i(x):x[i]).filter(isFinite); return a.filter(z=>z<=val).length/a.length; };
   const val=(i,x=v)=>typeof i==="function"?i(x):x[i];
   const S=i=>pct(i,val(i));
-  const TP=IM.teams, TN=Object.keys(TP), N=TN.length;
-  const rank=(k,hiGood)=>{ const o=TN.slice().sort((a,b)=>hiGood?TP[b][k]-TP[a][k]:TP[a][k]-TP[b][k]); return t=>o.indexOf(t)+1; };   // 1 = best in league
-  const need=(k,hiGood)=>{ const r=rank(k,hiGood); return t=>(r(t)-1)/(N-1); };
-  const ord=(k,hiGood,t)=>`${ordn(rank(k,hiGood)(t))} of ${N}`;
   const ast=x=>x[8]/Math.max(x[9],.5), eff=x=>x[4]*x[5];
-  const D=[
-    {k:"Shooting", s:(S(7)+S(6))/2, n:t=>(need("p3",1)(t)+need("m3g",1)(t))/2,
-      why:t=>`${t} make ${pc(TP[t].p3)} of their threes (${ord("p3",1,t)}). He shoots ${v[14]==null?"–":pc(v[14])} on ${v[16]} threes over ${SPAN()}.`},
-    {k:"Scoring", s:(S(0)+S(eff))/2, n:need("ortg",1),
-      why:t=>`${t} score ${f1(TP[t].ortg)} points per 100 possessions (${ord("ortg",1,t)}). His offensive impact is ${sgn(v[0])} per 100.`},
-    {k:"Playmaking", s:(S(8)+S(ast))/2, n:t=>(need("ast",1)(t)+need("tov",0)(t))/2,
-      why:t=>`${pc(TP[t].ast)} of ${t}'s baskets are assisted (${ord("ast",1,t)}). He averages ${f1(v[8])} assists per 40 minutes.`},
-    {k:"Offensive rebounding", s:S(10), n:need("orb",1),
-      why:t=>`${t} grab ${pc(TP[t].orb)} of their own misses (${ord("orb",1,t)}). He gets ${f1(v[10])} offensive rebounds per 40.`},
-    {k:"Defensive rebounding", s:S(11), n:need("drb",1),
-      why:t=>`${t} secure ${pc(TP[t].drb)} of opponents' misses (${ord("drb",1,t)}). He gets ${f1(v[11])} defensive rebounds per 40.`},
-    {k:"Rim protection", s:S(13), n:need("rimfg",0),
-      why:t=>`Opponents shoot ${pc(TP[t].rimfg)} at the rim against ${t} (${ord("rimfg",0,t)}). He blocks ${f1(v[13])} shots per 40.`},
-    {k:"Perimeter defense", s:(S(12)+S(1))/2, n:t=>(need("opp3",0)(t)+need("forced",1)(t))/2,
-      why:t=>`Opponents hit ${pc(TP[t].opp3)} from three against ${t} (${ord("opp3",0,t)}). He gets ${f1(v[12])} steals per 40.`},
-    {k:"Team defense", s:S(1), n:need("drtg",0),
-      why:t=>`${t} allow ${f1(TP[t].drtg)} points per 100 possessions (${ord("drtg",0,t)}). His defensive impact is ${sgn(v[1])} per 100.`},
-  ];
-  // compare each need with the team's own average need, so a team weak at everything doesn't top every list
-  const fit=t=>{ const raw=D.map(d=>d.n(t)), avg=raw.reduce((a,b)=>a+b,0)/raw.length; let num=0,den=0;
-    const parts=D.map((d,i)=>{ const n=Math.min(1,Math.max(0,raw[i]-.75*(avg-.5))), w=d.s*d.s; num+=w*n; den+=w; return {d,n:raw[i],m:d.s*n}; }); return {t,score:Math.round(100*num/Math.max(den,1e-9)),parts:parts.sort((a,b)=>b.m-a.m)}; };
-  const all=TN.map(fit).sort((a,b)=>b.score-a.score), others=all.filter(x=>x.t!==cur), mine=all.find(x=>x.t===cur);
+  const SK=[["Shooting",(S(7)+S(6))/2],["Scoring",(S(0)+S(eff))/2],["Playmaking",(S(8)+S(ast))/2],["Offensive rebounding",S(10)],
+    ["Defensive rebounding",S(11)],["Rim protection",S(13)],["Perimeter defense",(S(12)+S(1))/2],["Team defense",S(1)]];
+  // one block of teams (his league, or Lebanon)
+  const block=(TP,color,excl,lgName,showForeign)=>{
+    const TN=Object.keys(TP), N=TN.length;
+    const rank=(k,hiGood)=>{ const o=TN.slice().sort((a,b)=>hiGood?TP[b][k]-TP[a][k]:TP[a][k]-TP[b][k]); return t=>o.indexOf(t)+1; };   // 1 = best in league
+    const need=(k,hiGood)=>{ const r=rank(k,hiGood); return t=>(r(t)-1)/(N-1); };
+    const ord=(k,hiGood,t)=>`${ordn(rank(k,hiGood)(t))} of ${N}`;
+    const W={
+      "Shooting":[t=>(need("p3",1)(t)+need("m3g",1)(t))/2, t=>`${t} make ${pc(TP[t].p3)} of their threes (${ord("p3",1,t)}). He shoots ${v[14]==null?"–":pc(v[14])} on ${v[16]} threes over ${SPAN()}.`],
+      "Scoring":[need("ortg",1), t=>`${t} score ${f1(TP[t].ortg)} points per 100 possessions (${ord("ortg",1,t)}). His offensive impact is ${sgn(v[0])} per 100.`],
+      "Playmaking":[t=>(need("ast",1)(t)+need("tov",0)(t))/2, t=>`${pc(TP[t].ast)} of ${t}'s baskets are assisted (${ord("ast",1,t)}). He averages ${f1(v[8])} assists per 40 minutes.`],
+      "Offensive rebounding":[need("orb",1), t=>`${t} grab ${pc(TP[t].orb)} of their own misses (${ord("orb",1,t)}). He gets ${f1(v[10])} offensive rebounds per 40.`],
+      "Defensive rebounding":[need("drb",1), t=>`${t} secure ${pc(TP[t].drb)} of opponents' misses (${ord("drb",1,t)}). He gets ${f1(v[11])} defensive rebounds per 40.`],
+      "Rim protection":[need("rimfg",0), t=>`Opponents shoot ${pc(TP[t].rimfg)} at the rim against ${t} (${ord("rimfg",0,t)}). He blocks ${f1(v[13])} shots per 40.`],
+      "Perimeter defense":[t=>(need("opp3",0)(t)+need("forced",1)(t))/2, t=>`Opponents hit ${pc(TP[t].opp3)} from three against ${t} (${ord("opp3",0,t)}). He gets ${f1(v[12])} steals per 40.`],
+      "Team defense":[need("drtg",0), t=>`${t} allow ${f1(TP[t].drtg)} points per 100 possessions (${ord("drtg",0,t)}). His defensive impact is ${sgn(v[1])} per 100.`]};
+    const D=SK.map(([k,sv])=>({k,s:sv,n:W[k][0],why:W[k][1]}));
+    // compare each need with the team's own average need, so a team weak at everything doesn't top every list
+    const fit=t=>{ const raw=D.map(d=>d.n(t)), avg=raw.reduce((a,b)=>a+b,0)/raw.length; let num=0,den=0;
+      const parts=D.map((d,i)=>{ const n=Math.min(1,Math.max(0,raw[i]-.75*(avg-.5))), w=d.s*d.s; num+=w*n; den+=w; return {d,n:raw[i],m:d.s*n}; }); return {t,score:Math.round(100*num/Math.max(den,1e-9)),parts:parts.sort((a,b)=>b.m-a.m)}; };
+    const all=TN.map(fit).sort((a,b)=>b.score-a.score), others=all.filter(x=>x.t!==excl), mine=all.find(x=>x.t===excl);
+    return `<div class="fit3">${others.slice(0,3).map(x=>{ const bg=color(x.t), fg=lightHex(bg)?"#111":"#fff";
+       return `<div class="fitc"><div class="hd" style="background:${bg};color:${fg}"><b>${esc(x.t)}</b><span class="sc">${x.score}</span></div>
+         <ul>${x.parts.filter(q=>q.d.s>=.5&&q.n>=.5).slice(0,3).map(q=>`<li><b>${esc(q.d.k)}.</b> ${esc(q.d.why(x.t))}</li>`).join("")||`<li>A balanced fit, no single big need.</li>`}
+         ${showForeign&&TP[x.t].foreign!=null?`<li class="mut">${TP[x.t].foreign} foreign players used this season.</li>`:""}</ul></div>`; }).join("")}</div>
+     <details style="margin-top:12px"><summary>All teams in ${esc(lgName)}</summary><div class="scroll"><table><thead><tr><th>Team</th><th>Fit</th><th>Record</th><th>Off rtg</th><th>Def rtg</th><th>3P%</th><th>Opp 3P%</th><th>Opp at rim</th><th>Biggest match</th></tr></thead><tbody>
+       ${all.map(x=>`<tr${x.t===excl?' class="cur"':""}><td>${esc(x.t)}${x.t===excl?" (his team)":""}</td><td><b>${x.score}</b></td><td>${TP[x.t].w}-${TP[x.t].gp-TP[x.t].w}</td><td>${f1(TP[x.t].ortg)}</td><td>${f1(TP[x.t].drtg)}</td><td>${pc(TP[x.t].p3)}</td><td>${pc(TP[x.t].opp3)}</td><td>${pc(TP[x.t].rimfg)}</td><td style="text-align:left">${esc(x.parts[0].d.k)}</td></tr>`).join("")}</tbody></table></div></details>
+     ${mine?`<p class="note">His current team, ${esc(excl)}, scores ${mine.score}.</p>`:""}`; };
   const pO=pct(0,v[0]), pD=pct(1,v[1]), pT=pct(x=>x[0]+x[1],v[0]+v[1]);
-  const strengths=D.slice().sort((a,b)=>b.s-a.s).filter(d=>d.s>=.6).slice(0,3).map(d=>d.k.toLowerCase());
+  const strengths=SK.slice().sort((a,b)=>b[1]-a[1]).filter(d=>d[1]>=.6).slice(0,3).map(d=>d[0].toLowerCase());
   const small=v[17]<300;
+  const flbIM=LGD.flb&&LGD.flb.IM;
+  if (!home && !["leb","own"].includes(PS.fitL)) PS.fitL="leb";
+  const showLeb=home||PS.fitL==="leb";
+  const body = home ? block(IM.teams,tc,cur,"Lebanon",p.st==="F")
+    : PS.fitL==="leb" ? (flbIM?block(flbIM.teams,t=>(TEAM_FLB[t]||["#444"])[0],null,"Lebanon",true):`<p class="mut">Loading the Lebanese teams…</p>`)
+    : block(IM.teams,tc,cur,LGI().name,false);
   return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0">Best team fit</h2><span class="sm mut">${esc(v[17])} minutes over ${SPAN()}${small?" · small sample":""}</span></div>
-   <div class="imp">${[["Offensive impact",v[0],pO],["Defensive impact",v[1],pD],["Total impact",v[0]+v[1],pT]].map(([l,x,q])=>`<div class="kpi"><div class="num" style="color:${x>=0?"var(--made)":"#dc2626"}">${sgn(x)}</div><div class="l">${l} per 100 poss · ${ordn(Math.round(q*100))} percentile</div></div>`).join("")}</div>
-   <p class="sm" style="margin:12px 0 0">${strengths.length?`His strengths: <b>${esc(strengths.join(", "))}</b>. `:""}The teams below need those things most this season.</p>
-   <div class="fit3">${others.slice(0,3).map(x=>{ const fg=lightTeam(x.t)?"#111":"#fff";
-     return `<div class="fitc"><div class="hd" style="background:${tc(x.t)};color:${fg}"><b>${esc(x.t)}</b><span class="sc">${x.score}</span></div>
-       <ul>${x.parts.filter(q=>q.d.s>=.5&&q.n>=.5).slice(0,3).map(q=>`<li><b>${esc(q.d.k)}.</b> ${esc(q.d.why(x.t))}</li>`).join("")||`<li>A balanced fit, no single big need.</li>`}
-       ${p.st==="F"?`<li class="mut">${TP[x.t].foreign} foreign players used this season.</li>`:""}</ul></div>`; }).join("")}</div>
-   <details style="margin-top:12px"><summary>All teams</summary><div class="scroll"><table><thead><tr><th>Team</th><th>Fit</th><th>Record</th><th>Off rtg</th><th>Def rtg</th><th>3P%</th><th>Opp 3P%</th><th>Opp at rim</th><th>Biggest match</th></tr></thead><tbody>
-     ${all.map(x=>`<tr${x.t===cur?' class="cur"':""}><td>${esc(x.t)}${x.t===cur?" (his team)":""}</td><td><b>${x.score}</b></td><td>${TP[x.t].w}-${TP[x.t].gp-TP[x.t].w}</td><td>${f1(TP[x.t].ortg)}</td><td>${f1(TP[x.t].drtg)}</td><td>${pc(TP[x.t].p3)}</td><td>${pc(TP[x.t].opp3)}</td><td>${pc(TP[x.t].rimfg)}</td><td style="text-align:left">${esc(x.parts[0].d.k)}</td></tr>`).join("")}</tbody></table></div></details>
-   <p class="note">Fit (0-100) weighs what he does best against where each team ranks this season. Impact = points per 100 possessions added on offense and saved on defense, from every lineup he played in over ${SPAN()} and his box score: PioneersBasket's own estimate in the spirit of LEBRON, not the official LEBRON.${mine?` His current team, ${esc(cur)}, scores ${mine.score}.`:""}</p>`;
+   <div class="imp">${[["Offensive impact",v[0],pO],["Defensive impact",v[1],pD],["Total impact",v[0]+v[1],pT]].map(([l,x,q])=>`<div class="kpi"><div class="num" style="color:${x>=0?"var(--made)":"#dc2626"}">${sgn(x)}</div><div class="l">${l} per 100 poss · ${ordn(Math.round(q*100))} percentile${home?"":" in "+esc(LGI().short)}</div></div>`).join("")}</div>
+   ${home?"":`<div class="seg" style="margin-top:12px" role="group" aria-label="Teams to compare"><button data-fitl="leb" aria-pressed="${PS.fitL==="leb"}">Lebanon</button><button data-fitl="own" aria-pressed="${PS.fitL==="own"}">${esc(LGI().name)}</button></div>`}
+   <p class="sm" style="margin:12px 0 0">${strengths.length?`His strengths: <b>${esc(strengths.join(", "))}</b>${home?"":` (measured against the ${esc(LGI().full)})`}. `:""}The ${showLeb&&!home?"Lebanese ":""}teams below need those things most this season.</p>
+   ${body}
+   <p class="note">Fit (0-100) weighs what he does best against where each team ranks this season. Impact = points per 100 possessions added on offense and saved on defense, from every lineup he played in over ${SPAN()} and his box score: PioneersBasket's own estimate in the spirit of LEBRON, not the official LEBRON.${!home&&showLeb?" Lebanese teams are ranked on the 2026-27 FLB season; his strengths come from his own league, which can be stronger or weaker than the FLB.":""}</p>`;
 }
 
 /* ---------- lineups ---------- */
@@ -1359,7 +1367,7 @@ function caption(lang){
     if (emb){ D=JSON.parse(emb.textContent); try { H=JSON.parse(document.getElementById("emb-hist").textContent); } catch(e) {} try { SCH=JSON.parse(document.getElementById("emb-sched").textContent); } catch(e) {} try { flbIM=JSON.parse(document.getElementById("emb-impact").textContent); } catch(e) {} }
     else { const B=window.PB_DATA_BASE||"";
       const [r, rh, rs, rl] = await Promise.all([fetch(B+"data.json"), fetch(B+"history.json").catch(()=>null), fetch(B+"schedule.json").catch(()=>null), fetch(B+"leagues.json").catch(()=>null)]); if (!r.ok) throw new Error(r.status);
-      const impP=fetch(B+"impact.json").then(x=>x.ok?x.json():null).then(j=>{ if(j){ flbIM=j; if (LGD.flb){ LGD.flb.IM=j; if (CUR==="flb"){ IM=j; refreshImpact(); } } } }).catch(()=>{});
+      const impP=fetch(B+"impact.json").then(x=>x.ok?x.json():null).then(j=>{ if(j){ flbIM=j; if (LGD.flb){ LGD.flb.IM=j; if (CUR==="flb") IM=j; refreshImpact(); } } }).catch(()=>{});
       if (window.PB_PUBLIC) await impP;
       try { if (rl && rl.ok){ const j=await rl.json(); LEAGUES=[FLBMETA, ...(j.leagues||[]).map(m=>Object.assign({hist:false},m))]; } } catch(e) {}
       D = await r.json(); try { if (rh && rh.ok) H = await rh.json(); } catch(e) {} try { if (rs && rs.ok) SCH = await rs.json(); } catch(e) {} }
