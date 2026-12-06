@@ -141,6 +141,20 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;f
 .rvals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;font-size:14px;margin-top:8px}
 .rvals div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 0}
 .lu td:first-child{white-space:normal;min-width:15em}
+.mr{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card);margin-bottom:16px}
+.mr .mrtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px}
+.mr .grade{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:38px;font-weight:800;color:#fff}
+.mr .hl{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.08;margin:4px 0 0;text-wrap:balance}
+.mr .box{display:flex;flex-wrap:wrap;gap:6px;padding:0 20px 16px}
+.mr .box span{background:var(--soft);border-radius:8px;padding:4px 10px;font-size:14px;white-space:nowrap}.mr .box b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:18px;margin-right:3px}
+.mr .body{border-top:1px solid var(--line);padding:6px 20px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px}
+.mr .body h3{font-size:19px;margin:14px 0 4px}.mr .body p{margin:0;font-size:15px}
+.mr .wide{grid-column:1/-1}
+.mr .vg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mr .vg div{border-radius:12px;padding:12px 14px;background:var(--soft)}.mr .vg ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.mr .qbar{display:flex;gap:6px;align-items:flex-end;height:60px;margin-top:6px}.mr .qbar div{flex:1;text-align:center;font-size:12px;color:var(--mut)}
+.mr .qbar i{display:block;background:var(--acc);border-radius:4px 4px 0 0;margin-bottom:3px}
+@media(max-width:760px){.mr .body,.mr .vg{grid-template-columns:1fr}}
 .fit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
 .fitc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .fitc .hd{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -480,6 +494,7 @@ function body(pid){
     return e.length? e.slice(0,7).map(([k,v])=>`<div class="bar"><span>${esc(P[k]?shortName(P[k]):k)}</span><span class="t"><i style="width:${v/mx*100}%;background:var(--ast)"></i></span><span class="v">${v}</span></div>`).join(""):`<p class="mut sm">None in these games.</p>`; };
   const cl=s.cl;
   $("#pbody").innerHTML = `
+  ${reportCard(pid)}
   <div class="statrow">${kp.map(([l,v])=>`<div class="kpi"><div class="num">${v}</div><div class="l">${l} per game</div></div>`).join("")}</div>
   <h3 style="margin:4px 0 8px">Shooting</h3>
   <div class="shoot">${[["FG%",s.fg,`${s.fgm}/${s.fga}`,LGS.fg],["2P%",s.p2,`${s.m2}/${s.a2}`,LGS.p2],["3P%",s.p3,`${s.m3}/${s.a3}`,LGS.p3],["FT%",s.ft,`${s.ftm}/${s.fta}`,LGS.ft],["eFG%",s.efg,"threes count 1.5",LGS.efg],["TS%",s.ts,"incl. free throws",LGS.ts]].map(([l,v,ma,lg])=>{ const d=(v-lg)*100;
@@ -550,8 +565,8 @@ function body(pid){
 
   <div class="card" style="margin-top:16px" id="fitc">${fitCard(pid)}</div>
 
-  <div class="card" style="margin-top:16px"><h2>Game log</h2><div class="scroll"><table><thead><tr><th>Game</th><th>Date</th><th>Opp</th><th>Result</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TOV</th><th>FG</th><th>3P</th><th>FT</th><th>+/-</th><th>GmSc</th><th>Video</th></tr></thead><tbody>
-   ${ls.map(l=>`<tr><td>${esc(G[l.g].label)}</td><td>${esc(G[l.g].date.slice(5))}</td><td>${l.h?"vs":"@"} ${esc(tcode(l.op))}</td><td style="color:${l.w?"var(--made)":"#dc2626"};font-weight:600">${l.w?"W":"L"} ${l.ts}-${l.os}</td><td>${mmss(l.sec)}</td><td><b>${l.pts}</b></td><td>${l.reb}</td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.tov}</td><td>${l.fgm}/${l.fga}</td><td>${l.m3}/${l.a3}</td><td>${l.ftm}/${l.fta}</td><td>${l.pm>0?"+":""}${l.pm}</td><td>${gmsc(l).toFixed(1)}</td><td>${G[l.g].yt&&G[l.g].yt.startsWith("https://")?`<a href="${esc(G[l.g].yt)}" target="_blank" rel="noopener">Watch</a>`:`<span class="mut">–</span>`}</td></tr>`).join("")}
+  <div class="card" style="margin-top:16px"><h2>Game log</h2><div class="scroll"><table><thead><tr><th>Game</th><th>Date</th><th>Opp</th><th>Result</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TOV</th><th>FG</th><th>3P</th><th>FT</th><th>+/-</th><th>GmSc</th><th>Report · video</th></tr></thead><tbody>
+   ${ls.map(l=>`<tr><td>${esc(G[l.g].label)}</td><td>${esc(G[l.g].date.slice(5))}</td><td>${l.h?"vs":"@"} ${esc(tcode(l.op))}</td><td style="color:${l.w?"var(--made)":"#dc2626"};font-weight:600">${l.w?"W":"L"} ${l.ts}-${l.os}</td><td>${mmss(l.sec)}</td><td><b>${l.pts}</b></td><td>${l.reb}</td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.tov}</td><td>${l.fgm}/${l.fga}</td><td>${l.m3}/${l.a3}</td><td>${l.ftm}/${l.fta}</td><td>${l.pm>0?"+":""}${l.pm}</td><td>${gmsc(l).toFixed(1)}</td><td><button class="btn" data-rep="${l.g}" style="min-height:30px;padding:2px 10px;font-size:13px">Report</button> ${G[l.g].yt&&G[l.g].yt.startsWith("https://")?`<a href="${esc(G[l.g].yt)}" target="_blank" rel="noopener">Watch</a>`:`<span class="mut">–</span>`}</td></tr>`).join("")}
    <tr style="font-weight:700"><td>Average</td><td></td><td></td><td>${ls.filter(l=>l.w).length}-${ls.filter(l=>!l.w).length}</td><td>${f1(s.min)}</td><td>${f1(s.pg("pts"))}</td><td>${f1(s.pg("reb"))}</td><td>${f1(s.pg("ast"))}</td><td>${f1(s.pg("stl"))}</td><td>${f1(s.pg("blk"))}</td><td>${f1(s.pg("tov"))}</td><td>${pc(s.fg)}</td><td>${pc(s.p3)}</td><td>${pc(s.ft)}</td><td>${sgn(s.pm/n)}</td><td>${f1(s.gmsc)}</td><td></td></tr></tbody></table></div>
    ${s.gp<BYP[pid].filter(l=>!l.dnp).length?`<p class="note">Season, all games: ${f1(season.pg("pts"))} pts, ${f1(season.pg("reb"))} reb, ${f1(season.pg("ast"))} ast, TS ${pc(season.ts)}.</p>`:""}</div>
 
@@ -573,7 +588,8 @@ function body(pid){
   document.querySelectorAll("[data-pool]").forEach(b=>b.addEventListener("click",()=>{ PS.pool=b.dataset.pool; body(pid); }));
   $("#tm").addEventListener("change",e=>{ PS.trend=e.target.value; drawTrend(pid); });
   picker($("#cmp"), POOL[PS.pool].map(x=>x.pid).filter(x=>x!==pid), PS.cmp, v=>{ PS.cmp=v; body(pid); }, {clear:true, label:"Compare with", ph:"Search a player to compare", first:ST.roster.filter(x=>x!==pid)});
-  bindLu(pid,ls);
+  bindLu(pid,ls); bindReport(pid);
+  document.querySelectorAll("[data-rep]").forEach(b=>b.addEventListener("click",()=>{ PS.rep=+b.dataset.rep; PS.repOpen=true; $("#mrc").outerHTML=reportCard(pid); bindReport(pid); $("#mrc").scrollIntoView({behavior:"smooth",block:"start"}); }));
   bindHist(pid,season);
   $("#nt").addEventListener("input",e=>{ ST.notes[pid]=e.target.value; save(); });
   $("#cpc").addEventListener("click",async()=>{ const txt=ls.map(l=>`${G[l.g].label} ${l.h?"vs":"@"} ${l.op}${G[l.g].yt?" "+G[l.g].yt:""}\n`+l.mo.slice().sort((a,b)=>a[0]-b[0]||b[1].localeCompare(a[1])).map(m=>`  Q${m[0]} ${m[1]}  ${m[2]}  ${m[3]}`).join("\n")).join("\n\n");
@@ -601,6 +617,95 @@ function drawTrend(pid){
       (W>520||all.length<=8||i%2===0?`<text x="${X(i)}" y="${H-pb+16}" text-anchor="middle" font-size="11" fill="var(--mut)">${esc(tcode(l.op))}</text><text x="${X(i)}" y="${H-pb+30}" text-anchor="middle" font-size="10" fill="var(--mut)">${esc(G[l.g].label.split(" ")[0])}</text>`:""):"").join("");
     svg.innerHTML=h; };
   trendRO?.disconnect(); trendRO=new ResizeObserver(draw); trendRO.observe(svg); draw();
+}
+
+/* ---------- match reports ---------- */
+let LGS_GS=null;
+function leagueGS(){ if (!LGS_GS) LGS_GS=D.lines.filter(l=>!l.dnp&&l.sec>=600).map(gmsc).sort((a,b)=>a-b); return LGS_GS; }
+const gradeOf=q=>q>=.95?["A+","#15803d"]:q>=.85?["A","#16a34a"]:q>=.75?["A-","#22a35a"]:q>=.62?["B+","#65a30d"]:q>=.5?["B","#84a30d"]:q>=.38?["B-","#ca8a04"]:q>=.26?["C+","#d97706"]:q>=.15?["C","#ea580c"]:q>=.07?["C-","#dc2626"]:["D","#b91c1c"];
+function matchReport(pid,l){
+  const p=P[pid], nm=p.family, played=BYP[pid].filter(x=>!x.dnp), others=played.filter(x=>x.g!==l.g), S=others.length?agg(others):null;
+  const gs=gmsc(l), lg=leagueGS(), q=lg.filter(v=>v<=gs).length/lg.length, [gr,gcol]=gradeOf(q);
+  const rk=played.slice().sort((a,b)=>gmsc(b)-gmsc(a)).findIndex(x=>x.g===l.g)+1, margin=Math.abs(l.ts-l.os);
+  const fga2=l.fga+.44*l.fta, ts=fga2?l.pts/(2*fga2):NaN, sTS=S?S.ts:NaN;
+  const on=l.on, onNet=on[3]?100*(on[1]-on[2])/Math.max(on[3],1):NaN;
+  const tposs=l.tm_[1]+.44*l.tm_[2]-l.tm_[4]+l.tm_[3], oposs=l.tm_[10]+.44*l.tm_[11]-l.tm_[8]+l.tm_[12];
+  const offPf=l.ts-on[1], offPa=l.os-on[2], offPosF=tposs-on[3], offPosA=oposs-on[4];
+  const offNet=(offPosF>=15&&offPosA>=15)?100*offPf/offPosF-100*offPa/offPosA:NaN;  // skip tiny off-court samples
+  const opDef=IM&&IM.teams[l.op]?IM.teams[l.op]:null, oppRank=opDef?Object.values(IM.teams).filter(t=>t.drtg<opDef.drtg).length+1:null, NT=IM?Object.keys(IM.teams).length:11;
+  const vsS=(v,sv,dec=1)=>S&&isFinite(sv)?` (${v>=sv?"+":""}${(v-sv).toFixed(dec)} on his average)`:"";
+  // headline
+  const bits=[`${l.pts} point${l.pts===1?"":"s"}`]; if (l.reb>=8||(S&&l.reb>=S.pg("reb")+3)) bits.push(`${l.reb} rebounds`); if (l.ast>=5||(S&&l.ast>=S.pg("ast")+3)) bits.push(`${l.ast} assists`);
+  if (l.stl+l.blk>=4) bits.push(`${l.stl+l.blk} steals and blocks`);
+  const eff=isFinite(ts)&&l.fga>=5?(ts>=.62?` on ${pc(ts)} true shooting`:ts<.42?` on a cold ${l.fgm}/${l.fga} shooting night`:""):"";
+  const an=/^(8|11|18|8\d)$/.test(String(margin))?"an":"a";
+  const head=`${bits.join(", ").replace(/, ([^,]*)$/," and $1")}${eff} in ${an} ${margin}-point ${l.w?"win":"loss"} ${l.h?"against":"at"} ${l.op}`;
+  // zones this game
+  const zs={}; for (const sh of l.sh){ const k=zone(sh[0],sh[1],sh[3]); zs[k]=zs[k]||[0,0]; zs[k][0]+=sh[2]; zs[k][1]++; }
+  const ZS={RA:"at the rim",PT:"in the paint",MR:"from mid-range",C3:"on corner threes",AB3:"on above-the-break threes"};
+  const zl=Object.keys(ZN).filter(k=>zs[k]).map(k=>`${zs[k][0]}/${zs[k][1]} ${ZS[k]}`);
+  const usual3=S&&S.fga?S.a3/S.fga:NaN, share3=l.fga?l.a3/l.fga:NaN;
+  const srcs=[["fast breaks",l.fbp],["the paint",l.pip],["second chances",l.scp],["turnovers",l.pot]].filter(x=>x[1]>=4).map(x=>`${x[1]} from ${x[0]}`);
+  const P_=[]; // sections
+  P_.push(["The game",`${nm} played ${mmss(l.sec)} ${l.st?"as a starter":"off the bench"}. Game score ${gs.toFixed(1)}: ${rk===1&&played.length>1?"his best game of the season":rk===played.length&&played.length>2?"his quietest game of the season":`his ${ordn(rk)} best of ${played.length} games this season`}, better than ${Math.round(q*100)}% of all individual games in the league (10+ minutes).${opDef?` ${l.op} have ${oppRank===1?"the league's best defense":oppRank===NT?"the league's weakest defense":`the league's ${ordn(oppRank)} best defense`} this season (${f1(opDef.drtg)} points allowed per 100 possessions).`:""}`]);
+  P_.push(["Scoring", l.fga+l.fta===0?`No shots in this game.`:`${l.pts} points on ${l.fgm}/${l.fga} from the field${l.a3?`, ${l.m3}/${l.a3} from three`:""}${l.fta?` and ${l.ftm}/${l.fta} from the line`:""}${isFinite(ts)?`: ${pc(ts)} true shooting${S&&isFinite(sTS)?`, ${ts>=sTS?"above":"below"} his ${pc(sTS)} season mark`:""}`:""}. ${zl.length?`Shot map: ${zl.join(", ")}. `:""}${isFinite(usual3)&&l.fga>=5&&Math.abs(share3-usual3)>=.15?`${share3>usual3?"He leaned on the three more than usual":"He attacked inside more than usual"} (${Math.round(share3*100)}% of his shots were threes, against ${Math.round(usual3*100)}% on the season). `:""}${srcs.length?`Points from ${srcs.join(", ").replace(/^/,"").replace(/ from /g," from ")}.`.replace("Points from ","He scored "):""}`]);
+  const topA=Object.entries(l.at||{}).sort((a,b)=>b[1]-a[1])[0], ab=Object.values(l.ab||{}).reduce((a,b)=>a+b,0);
+  P_.push(["Playmaking",`${l.ast} assist${l.ast===1?"":"s"}${vsS(l.ast,S&&S.pg("ast"))} and ${l.tov} turnover${l.tov===1?"":"s"}${l.tov&&l.ast?`: ${(l.ast/l.tov).toFixed(1)} assists per turnover`:""}.${topA&&topA[1]>=2?` His favourite target: ${P[topA[0]]?fullName(P[topA[0]]):topA[0]} (${topA[1]} assists).`:""}${l.fgm?` ${ab} of his ${l.fgm} baskets ${ab===1?"was":"were"} assisted.`:""}`]);
+  const opp100=on[4]>3?100*on[2]/on[4]:NaN, oppAll=oposs>3?100*l.os/oposs:NaN;
+  P_.push(["Defense and rebounding",`${l.reb} rebounds (${l.orb} offensive)${vsS(l.reb,S&&S.pg("reb"))}, ${l.stl} steal${l.stl===1?"":"s"}, ${l.blk} block${l.blk===1?"":"s"}, ${l.pf} foul${l.pf===1?"":"s"}${l.fd?`, ${l.fd} fouls drawn`:""}.${isFinite(opp100)&&isFinite(oppAll)?` With him on the floor ${l.op} scored ${f1(opp100)} points per 100 possessions (${f1(oppAll)} over the whole game).`:""}`]);
+  const units=(l.lu||[]).filter(u=>D.lu[u[0]].length===5&&u[1]>=180).sort((a,b)=>(b[2]-b[3])-(a[2]-a[3]));
+  const best=units[0];
+  P_.push(["Impact",`${l.pm>0?"+":""}${l.pm} plus-minus in his ${mmss(l.sec)}.${isFinite(onNet)?` ${l.tm} were ${sgn(onNet)} per 100 possessions with him on the court`:""}${isFinite(offNet)?` and ${sgn(offNet)} without him`:""}${isFinite(onNet)?".":""}${best&&best[2]-best[3]>0?` Best unit: with ${D.lu[best[0]].filter(x=>x!==pid).map(x=>P[x]?P[x].family:x).join(", ")} (+${best[2]-best[3]} in ${mmss(best[1])}).`:""}`]);
+  const qtxt=l.q.slice(0,l.q[4]?5:4), mx=Math.max(1,...qtxt), qb=qtxt.indexOf(Math.max(...qtxt));
+  const cl=l.cl, late=l.mo.filter(m=>m[0]>=4&&["3PT","2PT","DUNK","STL","BLK"].includes(m[2]));
+  P_.push(["Game flow",`Points by quarter: ${qtxt.join(" / ")}. ${Math.max(...qtxt)>0?`His biggest quarter was the ${qb===4?"overtime":ordn(qb+1)} (${qtxt[qb]} points).`:""}${cl[2]||cl[6]||cl[7]?` In the clutch (last 5 minutes, score within 5): ${cl[0]} points, ${cl[1]}/${cl[2]} FG${cl[6]?`, ${cl[5]}/${cl[6]} FT`:""}${cl[7]?`, ${cl[7]} assist${cl[7]>1?"s":""}`:""}${cl[8]?`, ${cl[8]} turnover${cl[8]>1?"s":""}`:""}.`:""}${late.length?` Fourth-quarter plays: ${late.slice(0,4).map(m=>`${m[2]==="3PT"?"three":m[2]==="DUNK"?"dunk":m[2]==="STL"?"steal":m[2]==="BLK"?"block":"basket"} at ${m[1]}`).join(", ")}.`:""}`]);
+  // verdict
+  const good=[], work=[];
+  if (isFinite(ts)&&l.fga>=5&&(ts>=.6||(isFinite(sTS)&&ts>=sTS+.06))) good.push(`Efficient scoring: ${pc(ts)} true shooting`);
+  if (l.ast>=4&&l.ast>=2*Math.max(l.tov,1)) good.push(`Clean playmaking: ${l.ast} assists, ${l.tov} turnover${l.tov===1?"":"s"}`);
+  const pl=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+  if (l.stl+l.blk>=3) good.push(`Disruptive on defense: ${pl(l.stl,"steal")}, ${pl(l.blk,"block")}`);
+  if (l.orb>=3) good.push(`${l.orb} offensive rebounds, extra possessions for his team`);
+  if (l.reb>=10) good.push(`Owned the glass: ${l.reb} rebounds`);
+  if (isFinite(onNet)&&isFinite(offNet)&&onNet-offNet>=15&&l.sec>=900) good.push(`Team was ${sgn(onNet-offNet)} per 100 better with him on the floor`);
+  if (l.fd>=5) good.push(`Drew ${l.fd} fouls`);
+  if (l.tov>=4) work.push(`Ball security: ${l.tov} turnovers`);
+  if (isFinite(ts)&&l.fga>=6&&(ts<.45||(isFinite(sTS)&&ts<=sTS-.1))) work.push(`Shooting: ${l.fgm}/${l.fga} from the field`);
+  if (l.a3>=4&&l.m3===0) work.push(`0/${l.a3} from three`);
+  if (l.fta>=4&&l.ftm/l.fta<.6) work.push(`Free throws: ${l.ftm}/${l.fta}`);
+  if (l.pf>=4) work.push(`Foul trouble: ${l.pf} fouls`);
+  if (isFinite(onNet)&&isFinite(offNet)&&offNet-onNet>=15&&l.sec>=900) work.push(`Team was ${sgn(onNet-offNet)} per 100 with him on the floor compared with off`);
+  if (!good.length) good.push(l.pm>0?`Positive minutes: ${l.pm>0?"+":""}${l.pm}`:`Solid floor time: ${mmss(l.sec)}`);
+  if (!work.length) work.push("Nothing major: keep the same level");
+  return {head, gr, gcol, q, gs, P_, good, work};
+}
+function reportCard(pid){
+  const played=BYP[pid].filter(x=>!x.dnp); if (!played.length) return "";
+  if (PS.rep==null||!played.some(x=>x.g===PS.rep)) PS.rep=played.at(-1).g;
+  const l=played.find(x=>x.g===PS.rep), r=matchReport(pid,l), G0=G[l.g];
+  const box=[["MIN",mmss(l.sec)],["PTS",l.pts],["REB",l.reb],["AST",l.ast],["STL",l.stl],["BLK",l.blk],["TOV",l.tov],["FG",`${l.fgm}/${l.fga}`],["3P",`${l.m3}/${l.a3}`],["FT",`${l.ftm}/${l.fta}`],["+/-",(l.pm>0?"+":"")+l.pm]];
+  const qtxt=l.q.slice(0,l.q[4]?5:4), mx=Math.max(1,...qtxt);
+  return `<div class="mr" id="mrc"><div class="mrtop"><div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill" style="background:${l.w?"var(--made)":"#dc2626"};color:#fff;border:0">${l.w?"W":"L"} ${l.ts}-${l.os}</span>
+      <span class="sm mut">${l.g===played.at(-1).g?"Latest game · ":""}${esc(G0.label)} · ${l.h?"vs":"@"} ${esc(l.op)} · ${esc(fxDate({date:G0.date}))}</span>
+      <select id="mrg" aria-label="Choose a game" style="min-height:34px;padding:2px 8px;font-size:14px;margin-left:auto">${played.slice().reverse().map(x=>`<option value="${x.g}" ${x.g===l.g?"selected":""}>${esc(G[x.g].label)} ${x.h?"vs":"@"} ${esc(tcode(x.op))}</option>`).join("")}</select></div>
+      <p class="hl">${esc(r.head)}</p></div>
+      <div style="text-align:center"><div class="grade" style="background:${r.gcol}" title="Game score ${r.gs.toFixed(1)}">${r.gr}</div><div class="sm mut" style="margin-top:4px">Match grade</div></div></div>
+    <div class="box">${box.map(([k,v])=>`<span><b>${esc(v)}</b>${k}</span>`).join("")}</div>
+    <details id="mrd" ${PS.repOpen?"open":""}><summary style="padding:4px 20px 12px;color:var(--acc)">Read the match report</summary>
+    <div class="body">${r.P_.map(([h,t],i)=>`<div class="${i===0?"wide":""}"><h3>${esc(h)}</h3><p>${esc(t)}</p>${h==="Game flow"?`<div class="qbar">${qtxt.map((v,i)=>`<div><i style="height:${Math.round(v/mx*40)+2}px"></i>${i===4?"OT":"Q"+(i+1)}: ${v}</div>`).join("")}</div>`:""}</div>`).join("")}
+      <div class="wide"><h3>Verdict</h3><div class="vg"><div><b>What went well</b><ul>${r.good.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><b>To work on</b><ul>${r.work.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div></div>
+      <div class="wide" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="mrcp">Copy report</button>${G0.yt&&G0.yt.startsWith("https://")?`<a class="btn" href="${esc(G0.yt)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Watch the game</a>`:""}</div>
+      <p class="note wide">Grade compares his game score with every individual game this season (10+ minutes): A+ is the top 5%. Comparisons use his other games this season.</p></div></details></div>`;
+}
+function bindReport(pid){
+  const sel=$("#mrg"); if(!sel) return;
+  sel.addEventListener("change",e=>{ PS.rep=+e.target.value; PS.repOpen=true; $("#mrc").outerHTML=reportCard(pid); bindReport(pid); });
+  $("#mrd")?.addEventListener("toggle",e=>{ PS.repOpen=e.target.open; });
+  $("#mrcp")?.addEventListener("click",async()=>{ const l=BYP[pid].find(x=>x.g===PS.rep), r=matchReport(pid,l), G0=G[l.g];
+    const txt=`${fullName(P[pid])} · ${G0.label} ${l.h?"vs":"@"} ${l.op} (${l.w?"W":"L"} ${l.ts}-${l.os}) · grade ${r.gr}\n${r.head}.\n\n${l.pts} PTS · ${l.reb} REB · ${l.ast} AST · ${l.stl} STL · ${l.blk} BLK · ${l.tov} TOV · FG ${l.fgm}/${l.fga} · 3P ${l.m3}/${l.a3} · FT ${l.ftm}/${l.fta} · ${l.pm>0?"+":""}${l.pm} in ${mmss(l.sec)}\n\n`+
+      r.P_.map(([h,t])=>`${h}\n${t}`).join("\n\n")+`\n\nWhat went well\n- ${r.good.join("\n- ")}\n\nTo work on\n- ${r.work.join("\n- ")}`;
+    try { await navigator.clipboard.writeText(txt); toast("Report copied"); } catch(e){ toast("Copy blocked by the browser"); } });
 }
 
 /* ---------- best team fit ---------- */
@@ -985,7 +1090,8 @@ function caption(lang){
     const emb=document.getElementById("emb-data");
     if (emb){ D=JSON.parse(emb.textContent); try { H=JSON.parse(document.getElementById("emb-hist").textContent); } catch(e) {} try { SCH=JSON.parse(document.getElementById("emb-sched").textContent); } catch(e) {} try { IM=JSON.parse(document.getElementById("emb-impact").textContent); } catch(e) {} }
     else { const [r, rh, rs] = await Promise.all([fetch("data.json"), fetch("history.json").catch(()=>null), fetch("schedule.json").catch(()=>null)]); if (!r.ok) throw new Error(r.status);
-      fetch("impact.json").then(x=>x.ok?x.json():null).then(j=>{ if(j){ IM=j; const c=document.getElementById("fitc"); if(c&&PS.pid) c.innerHTML=fitCard(PS.pid); } }).catch(()=>{});
+      fetch("impact.json").then(x=>x.ok?x.json():null).then(j=>{ if(j){ IM=j; const c=document.getElementById("fitc"); if(c&&PS.pid) c.innerHTML=fitCard(PS.pid);
+        const m=document.getElementById("mrc"); if(m&&PS.pid){ m.outerHTML=reportCard(PS.pid); bindReport(PS.pid); } } }).catch(()=>{});
       D = await r.json(); try { if (rh && rh.ok) H = await rh.json(); } catch(e) {} try { if (rs && rs.ok) SCH = await rs.json(); } catch(e) {} }
   } catch(e){ $("#loading").textContent = "Could not load the season data. Reload the page."; return; }
   G=D.games; P=D.players;
