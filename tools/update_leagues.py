@@ -16,6 +16,8 @@ Every run:
 python update_leagues.py --tools tools --work work --out build_site
 """
 import argparse, glob, json, os, re, subprocess, sys, time, concurrent.futures as cf
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nbl  # NBL: own feed (Sportradar/Synergy via the NBL site), converted to the Genius shape
 
 GEN_DATA = "https://fibalivestats.dcd.shared.geniussports.com/data/{}/data.json"
 GEN_PAGE = "https://fibalivestats.dcd.shared.geniussports.com/u/{}/{}/"
@@ -61,6 +63,28 @@ def frontier(start):
             miss += 1
     return top
 
+def build_league(L, games, raw, a, R, ldir, builder, impact, app_meta):
+    c = L["code"]
+    R["games"] = len(games)
+    out_dir = os.path.join(a.out, "leagues", c); os.makedirs(out_dir, exist_ok=True)
+    gf = os.path.join(a.work, c, "games_list.json"); json.dump(games, open(gf, "w"))
+    status_f = os.path.join(ldir(L), "status.json")
+    r = subprocess.run([sys.executable, builder, raw, gf, status_f, os.path.join(out_dir, "data.json")], capture_output=True, text=True)
+    R["build"] = (r.stdout.strip().splitlines() or [""])[0] if not r.returncode else "FAILED: " + r.stderr[-400:]
+    if not r.returncode:
+        mo = r.stdout.splitlines(); i = next((k for k, l in enumerate(mo) if l.startswith("MERGED SPELLINGS")), None)
+        j = next((k for k, l in enumerate(mo) if l.startswith("UNKNOWN STATUS")), None)
+        R["merged_spellings"] = mo[i + 1:j] if i is not None and j is not None else []
+        prev = os.path.join(ldir(L), "impact_prev.json")
+        ri = subprocess.run([sys.executable, impact, "build", prev, raw, gf, os.path.join(out_dir, "data.json"),
+                             os.path.join(ldir(L), "player_aliases.json"), os.path.join(out_dir, "impact.json")], capture_output=True, text=True)
+        R["impact"] = (ri.stdout.strip().splitlines() or [""])[-1] if not ri.returncode else "FAILED: " + ri.stderr[-300:]
+
+    if games and not r.returncode:
+        app_meta.append({k: L.get(k) for k in ("code", "name", "full", "short", "season", "tag", "tagAr", "status", "impact_span")}
+                        | dict(dir=f"leagues/{c}/", teams=L.get("team_meta", {}), games=len(games), last=games[-1][2]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tools", required=True); ap.add_argument("--work", required=True); ap.add_argument("--out", required=True)
@@ -70,17 +94,18 @@ def main():
     tools = os.path.abspath(a.tools)
     builder, impact = os.path.join(tools, "build_data.py"), os.path.join(tools, "build_impact.py")
     leagues = sorted((json.load(open(f)) for f in glob.glob(os.path.join(tools, "leagues", "*", "league.json"))), key=lambda L: L.get("order", 9))
+    gen = [L for L in leagues if L.get("source", "genius") == "genius"]
     ldir = lambda L: os.path.join(tools, "leagues", L["code"])
     known = {L["code"]: (json.load(open(os.path.join(ldir(L), "known.json"))) if os.path.exists(os.path.join(ldir(L), "known.json")) else {}) for L in leagues}
     state = {L["code"]: (json.load(open(os.path.join(ldir(L), "state.json"))) if os.path.exists(os.path.join(ldir(L), "state.json")) else {}) for L in leagues}
 
     # 1-2. scan new ids
-    if not a.no_scan:
+    if not a.no_scan and gen:
         start = max([int(s.get("scan_to", 0)) for s in state.values()] + [int(g) for k in known.values() for g in k] + [2960000])
         top = frontier(start - 2000)
         hi = top + 2000
         report["frontier"] = top
-        for L in leagues:
+        for L in gen:
             lo = int(state[L["code"]].get("scan_to") or hi - 3000) - 800
             ids = [i for i in range(lo, hi + 1) if str(i) not in known[L["code"]]]
             other = {}
@@ -103,6 +128,11 @@ def main():
         c = L["code"]; K = known[c]; R = report["leagues"].setdefault(c, {})
         raw = os.path.join(a.work, c, "raw"); os.makedirs(raw, exist_ok=True)
         new = []
+        if L.get("source") == "nbl":
+            games = nbl.update(L, os.path.join(a.work, c), R)
+            R["games"] = len(games)
+            build_league(L, games, raw, a, R, ldir, builder, impact, app_meta)
+            continue
         def get(gid):
             p = os.path.join(raw, f"{gid}.json")
             if not (K[gid].get("done") and os.path.exists(p)):
@@ -134,25 +164,10 @@ def main():
             s = rounds.setdefault(r, [set(), 0]); s[0] |= tms; s[1] += 1
             games.append([f"R{r} G{s[1]}", gid, K[gid].get("date") or "", None, None])
         games.sort(key=lambda x: (int(x[0][1:].split(" ")[0]), int(x[0].split("G")[1])))
-        R["games"] = len(games); R["new_games"] = new
-        out_dir = os.path.join(a.out, "leagues", c); os.makedirs(out_dir, exist_ok=True)
-        gf = os.path.join(a.work, c, "games_list.json"); json.dump(games, open(gf, "w"))
-        status_f = os.path.join(ldir(L), "status.json")
-        r = subprocess.run([sys.executable, builder, raw, gf, status_f, os.path.join(out_dir, "data.json")], capture_output=True, text=True)
-        R["build"] = (r.stdout.strip().splitlines() or [""])[0] if not r.returncode else "FAILED: " + r.stderr[-400:]
-        if not r.returncode:
-            mo = r.stdout.splitlines(); i = next((k for k, l in enumerate(mo) if l.startswith("MERGED SPELLINGS")), None)
-            j = next((k for k, l in enumerate(mo) if l.startswith("UNKNOWN STATUS")), None)
-            R["merged_spellings"] = mo[i + 1:j] if i is not None and j is not None else []
-            prev = os.path.join(ldir(L), "impact_prev.json")
-            ri = subprocess.run([sys.executable, impact, "build", prev, raw, gf, os.path.join(out_dir, "data.json"),
-                                 os.path.join(ldir(L), "player_aliases.json"), os.path.join(out_dir, "impact.json")], capture_output=True, text=True)
-            R["impact"] = (ri.stdout.strip().splitlines() or [""])[-1] if not ri.returncode else "FAILED: " + ri.stderr[-300:]
+        R["new_games"] = new
+        build_league(L, games, raw, a, R, ldir, builder, impact, app_meta)
         json.dump(K, open(os.path.join(ldir(L), "known.json"), "w"), indent=0)
         json.dump(state[c], open(os.path.join(ldir(L), "state.json"), "w"))
-        if games and not r.returncode:
-            app_meta.append({k: L.get(k) for k in ("code", "name", "full", "short", "season", "tag", "tagAr", "status", "impact_span")}
-                            | dict(dir=f"leagues/{c}/", teams=L.get("team_meta", {}), games=len(games), last=games[-1][2]))
     json.dump(dict(updated=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), leagues=app_meta), open(os.path.join(a.out, "leagues.json"), "w"),
               ensure_ascii=False, separators=(",", ":"))
     json.dump(report, open(os.path.join(a.work, "leagues_report.json"), "w"), indent=1, ensure_ascii=False)

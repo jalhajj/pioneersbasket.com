@@ -1,0 +1,68 @@
+{
+ "order": 5,
+ "code": "nbl",
+ "name": "Australia",
+ "full": "NBL (Australia & New Zealand)",
+ "short": "NBL",
+ "season": "2026-27",
+ "tag": "#NBL #NBL27",
+ "tagAr": "#NBL",
+ "source": "nbl",
+ "years": [
+  2026
+ ],
+ "season_types": [
+  "regular",
+  "finals",
+  "playoffs",
+  "play_in"
+ ],
+ "prefix": "nbl:",
+ "intl": true,
+ "status": false,
+ "impact_label": "lebron-style RAPM with box prior, 2026-27",
+ "impact_span": "this season",
+ "teams": {},
+ "team_meta": {
+  "Adelaide 36ers": [
+   "#002f6c",
+   "ADL"
+  ],
+  "Brisbane Bullets": [
+   "#7a1f3d",
+   "BRI"
+  ],
+  "Cairns Taipans": [
+   "#f47920",
+   "CNS"
+  ],
+  "Illawarra Hawks": [
+   "#c8102e",
+   "ILL"
+  ],
+  "Melbourne United": [
+   "#0c2340",
+   "MEL"
+  ],
+  "NZ Breakers": [
+   "#1a1a1a",
+   "NZL"
+  ],
+  "Perth Wildcats": [
+   "#e31837",
+   "PER"
+  ],
+  "South East Melbourne Phoenix": [
+   "#0f9fa6",
+   "SEM"
+  ],
+  "Sydney Kings": [
+   "#522d80",
+   "SYD"
+  ],
+  "Tasmania JackJumpers": [
+   "#0b5c3b",
+   "TAS"
+  ]
+ }
+}
