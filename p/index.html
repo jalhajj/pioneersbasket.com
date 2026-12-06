@@ -150,7 +150,7 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;f
 .mr .wide{grid-column:1/-1}
 .mr .vg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .mr .vg div{border-radius:12px;padding:12px 14px;background:var(--soft)}.mr .vg ul{margin:6px 0 0;padding-left:18px;font-size:15px}
-.mr .qbar{display:flex;gap:6px;align-items:flex-end;height:60px;margin-top:6px}.mr .qbar div{flex:1;text-align:center;font-size:12px;color:var(--mut)}
+.mr .qbar{display:flex;gap:6px;align-items:flex-end;height:76px;margin-top:6px}.mr .qbar div{flex:1;text-align:center;font-size:12px;color:var(--mut)}
 .mr .qbar i{display:block;background:var(--acc);border-radius:4px 4px 0 0;margin-bottom:3px}
 @media(max-width:760px){.mr .body,.mr .vg{grid-template-columns:1fr}}
 .fit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
@@ -629,47 +629,104 @@ function drawTrend(pid){
 let LGS_GS=null;
 function leagueGS(){ if (!LGS_GS) LGS_GS=D.lines.filter(l=>!l.dnp&&l.sec>=600).map(gmsc).sort((a,b)=>a-b); return LGS_GS; }
 const gradeOf=q=>q>=.95?["A+","#15803d"]:q>=.85?["A","#16a34a"]:q>=.75?["A-","#22a35a"]:q>=.62?["B+","#65a30d"]:q>=.5?["B","#84a30d"]:q>=.38?["B-","#ca8a04"]:q>=.26?["C+","#d97706"]:q>=.15?["C","#ea580c"]:q>=.07?["C-","#dc2626"]:["D","#b91c1c"];
+const SUBW={layup:"layups",jumpshot:"jump shots",dunk:"dunks",tipinlayup:"tip-ins",alleyoopdunk:"alley-oops",floatingjumpshot:"floaters",drivinglayup:"drives to the rim",fadeaway:"fadeaways",pullupjumpshot:"pull-up jumpers",turnaroundjumpshot:"turnaround jumpers",stepbackjumpshot:"step-backs",reverselayup:"reverse layups",eurostep:"euro-steps",hookshot:"hook shots",tipindunk:"putback dunks",alleyoop:"alley-oops"};
+let LGB=null;
+function leagueBase(){ if (LGB) return LGB; let made=0,ast=0,fga=0,fgpts=0,pts=0,ftm=0,fbp=0;
+  for (const l of D.lines){ if (l.dnp) continue; pts+=l.pts; ftm+=l.ftm; fbp+=l.fbp; fga+=l.fga; for (const x of l.sh){ if (x[2]){ made++; ast+=x[6]?1:0; fgpts+=x[3]?3:2; } } }
+  return LGB={astShare:ast/made, pps:fgpts/fga, ftShare:ftm/pts, fbShare:fbp/pts}; }
+const xval=x=>{ const z=AVGZ[zone(x[0],x[1],x[3])]||[0,1]; return z[0]/z[1]*(x[3]?3:2); };
+function scoringMix(ls){ let a=0,u=0,ft=0,fb=0,sc=0,to=0,made=0,am=0,fgpts=0,xp=0,fga=0;
+  for (const l of ls){ ft+=l.ftm; fb+=l.fbp; sc+=l.scp; to+=l.pot; fga+=l.fga;
+    for (const x of l.sh){ xp+=xval(x); if (!x[2]) continue; const v=x[3]?3:2; made++; fgpts+=v; if (x[6]){ a+=v; am++; } else u+=v; } }
+  return {a,u,ft,fb,sc,to,made,am,fgpts,xp,fga}; }
 function matchReport(pid,l){
-  const p=P[pid], nm=p.family, played=BYP[pid].filter(x=>!x.dnp), others=played.filter(x=>x.g!==l.g), S=others.length?agg(others):null;
-  const gs=gmsc(l), lg=leagueGS(), q=lg.filter(v=>v<=gs).length/lg.length, [gr,gcol]=gradeOf(q);
+  const p=P[pid], nm=p.family, played=BYP[pid].filter(x=>!x.dnp), others=played.filter(x=>x.g!==l.g), S=others.length?agg(others):null, n0=others.length;
+  const gs=gmsc(l), lg=leagueGS(), q=lg.filter(v=>v<=gs).length/lg.length, [gr,gcol]=gradeOf(q), LB=leagueBase();
   const rk=played.slice().sort((a,b)=>gmsc(b)-gmsc(a)).findIndex(x=>x.g===l.g)+1, margin=Math.abs(l.ts-l.os);
+  const pl=(n,w,ws)=>`${n} ${n===1?w:(ws||w+"s")}`, pcn=v=>isFinite(v)?Math.round(v*100)+"%":"–";
   const fga2=l.fga+.44*l.fta, ts=fga2?l.pts/(2*fga2):NaN, sTS=S?S.ts:NaN;
-  const on=l.on, onNet=on[3]?100*(on[1]-on[2])/Math.max(on[3],1):NaN;
-  const tposs=l.tm_[1]+.44*l.tm_[2]-l.tm_[4]+l.tm_[3], oposs=l.tm_[10]+.44*l.tm_[11]-l.tm_[8]+l.tm_[12];
-  const offPf=l.ts-on[1], offPa=l.os-on[2], offPosF=tposs-on[3], offPosA=oposs-on[4];
-  const offNet=(offPosF>=15&&offPosA>=15)?100*offPf/offPosF-100*offPa/offPosA:NaN;  // skip tiny off-court samples
-  const opDef=IM&&IM.teams[l.op]?IM.teams[l.op]:null, oppRank=opDef?Object.values(IM.teams).filter(t=>t.drtg<opDef.drtg).length+1:null, NT=IM?Object.keys(IM.teams).length:11;
-  const vsS=(v,sv,dec=1)=>S&&isFinite(sv)?` (${v>=sv?"+":""}${(v-sv).toFixed(dec)} on his average)`:"";
-  // headline
+  const M=scoringMix([l]), MS=n0?scoringMix(others):null;
+  const on=l.on, tposs=l.tm_[1]+.44*l.tm_[2]-l.tm_[4]+l.tm_[3], oposs=l.tm_[10]+.44*l.tm_[11]-l.tm_[8]+l.tm_[12];
+  const onO=on[3]>3?100*on[1]/on[3]:NaN, onD=on[4]>3?100*on[2]/on[4]:NaN, onNet=onO-onD;
+  const offPosF=tposs-on[3], offPosA=oposs-on[4], offSec=Math.max(0,l.tm_[0]/5-on[0]);
+  const offNet=(offPosF>=15&&offPosA>=15)?100*(l.ts-on[1])/offPosF-100*(l.os-on[2])/offPosA:NaN;
+  const opDef=IM&&IM.teams[l.op]?IM.teams[l.op]:null, NT=IM?Object.keys(IM.teams).length:11, oppRank=opDef?Object.values(IM.teams).filter(t=>t.drtg<opDef.drtg).length+1:null;
+  const an=/^(8|11|18|8\d)$/.test(String(margin))?"an":"a";
+  // ---------- headline
   const bits=[`${l.pts} point${l.pts===1?"":"s"}`]; if (l.reb>=8||(S&&l.reb>=S.pg("reb")+3)) bits.push(`${l.reb} rebounds`); if (l.ast>=5||(S&&l.ast>=S.pg("ast")+3)) bits.push(`${l.ast} assists`);
   if (l.stl+l.blk>=4) bits.push(`${l.stl+l.blk} steals and blocks`);
   const eff=isFinite(ts)&&l.fga>=5?(ts>=.62?` on ${pc(ts)} true shooting`:ts<.42?` on a cold ${l.fgm}/${l.fga} shooting night`:""):"";
-  const an=/^(8|11|18|8\d)$/.test(String(margin))?"an":"a";
   const head=`${bits.join(", ").replace(/, ([^,]*)$/," and $1")}${eff} in ${an} ${margin}-point ${l.w?"win":"loss"} ${l.h?"against":"at"} ${l.op}`;
-  // zones this game
-  const zs={}; for (const sh of l.sh){ const k=zone(sh[0],sh[1],sh[3]); zs[k]=zs[k]||[0,0]; zs[k][0]+=sh[2]; zs[k][1]++; }
-  const ZS={RA:"at the rim",PT:"in the paint",MR:"from mid-range",C3:"on corner threes",AB3:"on above-the-break threes"};
-  const zl=Object.keys(ZN).filter(k=>zs[k]).map(k=>`${zs[k][0]}/${zs[k][1]} ${ZS[k]}`);
-  const usual3=S&&S.fga?S.a3/S.fga:NaN, share3=l.fga?l.a3/l.fga:NaN;
-  const srcs=[["fast breaks",l.fbp],["the paint",l.pip],["second chances",l.scp],["turnovers",l.pot]].filter(x=>x[1]>=4).map(x=>`${x[1]} from ${x[0]}`);
-  const P_=[]; // sections
-  P_.push(["The game",`${nm} played ${mmss(l.sec)} ${l.st?"as a starter":"off the bench"}. Game score ${gs.toFixed(1)}: ${rk===1&&played.length>1?"his best game of the season":rk===played.length&&played.length>2?"his quietest game of the season":`his ${ordn(rk)} best of ${played.length} games this season`}, better than ${Math.round(q*100)}% of all individual games in the league (10+ minutes).${opDef?` ${l.op} have ${oppRank===1?"the league's best defense":oppRank===NT?"the league's weakest defense":`the league's ${ordn(oppRank)} best defense`} this season (${f1(opDef.drtg)} points allowed per 100 possessions).`:""}`]);
-  P_.push(["Scoring", l.fga+l.fta===0?`No shots in this game.`:`${l.pts} points on ${l.fgm}/${l.fga} from the field${l.a3?`, ${l.m3}/${l.a3} from three`:""}${l.fta?` and ${l.ftm}/${l.fta} from the line`:""}${isFinite(ts)?`: ${pc(ts)} true shooting${S&&isFinite(sTS)?`, ${ts>=sTS?"above":"below"} his ${pc(sTS)} season mark`:""}`:""}. ${zl.length?`Shot map: ${zl.join(", ")}. `:""}${isFinite(usual3)&&l.fga>=5&&Math.abs(share3-usual3)>=.15?`${share3>usual3?"He leaned on the three more than usual":"He attacked inside more than usual"} (${Math.round(share3*100)}% of his shots were threes, against ${Math.round(usual3*100)}% on the season). `:""}${srcs.length?`Points from ${srcs.join(", ").replace(/^/,"").replace(/ from /g," from ")}.`.replace("Points from ","He scored "):""}`]);
-  const topA=Object.entries(l.at||{}).sort((a,b)=>b[1]-a[1])[0], ab=Object.values(l.ab||{}).reduce((a,b)=>a+b,0);
-  P_.push(["Playmaking",`${l.ast} assist${l.ast===1?"":"s"}${vsS(l.ast,S&&S.pg("ast"))} and ${l.tov} turnover${l.tov===1?"":"s"}${l.tov&&l.ast?`: ${(l.ast/l.tov).toFixed(1)} assists per turnover`:""}.${topA&&topA[1]>=2?` His favourite target: ${P[topA[0]]?fullName(P[topA[0]]):topA[0]} (${topA[1]} assists).`:""}${l.fgm?` ${ab} of his ${l.fgm} baskets ${ab===1?"was":"were"} assisted.`:""}`]);
-  const opp100=on[4]>3?100*on[2]/on[4]:NaN, oppAll=oposs>3?100*l.os/oposs:NaN;
-  P_.push(["Defense and rebounding",`${l.reb} rebounds (${l.orb} offensive)${vsS(l.reb,S&&S.pg("reb"))}, ${l.stl} steal${l.stl===1?"":"s"}, ${l.blk} block${l.blk===1?"":"s"}, ${l.pf} foul${l.pf===1?"":"s"}${l.fd?`, ${l.fd} fouls drawn`:""}.${isFinite(opp100)&&isFinite(oppAll)?` With him on the floor ${l.op} scored ${f1(opp100)} points per 100 possessions (${f1(oppAll)} over the whole game).`:""}`]);
-  const units=(l.lu||[]).filter(u=>D.lu[u[0]].length===5&&u[1]>=180).sort((a,b)=>(b[2]-b[3])-(a[2]-a[3]));
-  const best=units[0];
-  P_.push(["Impact",`${l.pm>0?"+":""}${l.pm} plus-minus in his ${mmss(l.sec)}.${isFinite(onNet)?` ${l.tm} were ${sgn(onNet)} per 100 possessions with him on the court`:""}${isFinite(offNet)?` and ${sgn(offNet)} without him`:""}${isFinite(onNet)?".":""}${best&&best[2]-best[3]>0?` Best unit: with ${D.lu[best[0]].filter(x=>x!==pid).map(x=>P[x]?P[x].family:x).join(", ")} (+${best[2]-best[3]} in ${mmss(best[1])}).`:""}`]);
-  const qtxt=l.q.slice(0,l.q[4]?5:4), mx=Math.max(1,...qtxt), qb=qtxt.indexOf(Math.max(...qtxt));
-  const cl=l.cl, late=l.mo.filter(m=>m[0]>=4&&["3PT","2PT","DUNK","STL","BLK"].includes(m[2]));
-  P_.push(["Game flow",`Points by quarter: ${qtxt.join(" / ")}. ${Math.max(...qtxt)>0?`His biggest quarter was the ${qb===4?"overtime":ordn(qb+1)} (${qtxt[qb]} points).`:""}${cl[2]||cl[6]||cl[7]?` In the clutch (last 5 minutes, score within 5): ${cl[0]} points, ${cl[1]}/${cl[2]} FG${cl[6]?`, ${cl[5]}/${cl[6]} FT`:""}${cl[7]?`, ${cl[7]} assist${cl[7]>1?"s":""}`:""}${cl[8]?`, ${cl[8]} turnover${cl[8]>1?"s":""}`:""}.`:""}${late.length?` Fourth-quarter plays: ${late.slice(0,4).map(m=>`${m[2]==="3PT"?"three":m[2]==="DUNK"?"dunk":m[2]==="STL"?"steal":m[2]==="BLK"?"block":"basket"} at ${m[1]}`).join(", ")}.`:""}`]);
-  // verdict
+  const P_=[], keys=[];   // keys: [score, text] takeaways
+  // ---------- the game
+  P_.push(["The game",`${nm} played ${mmss(l.sec)} ${l.st?"as a starter":"off the bench"}. Game score ${gs.toFixed(1)}: ${rk===1&&played.length>1?"his best game of the season":rk===played.length&&played.length>2?"his quietest game of the season":`his ${ordn(rk)} best of ${played.length} games this season`}, better than ${Math.round(q*100)}% of all individual games in the league.${opDef?` ${l.op} have ${oppRank===1?"the league's best defense":oppRank===NT?"the league's weakest defense":`the league's ${ordn(oppRank)} best defense`} this season (${f1(opDef.drtg)} points allowed per 100 possessions).`:""}`]);
+  // ---------- how he scored
+  const unSub={}; for (const x of l.sh) if (x[2]&&!x[6]){ const k=D.sub[x[5]]||"other"; unSub[k]=(unSub[k]||0)+1; }
+  const unTop=Object.entries(unSub).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,n])=>`${n} ${SUBW[k]||k}`);
+  const zs={}; for (const x of l.sh){ const k=zone(x[0],x[1],x[3]); zs[k]=zs[k]||[0,0]; zs[k][0]+=x[2]; zs[k][1]++; }
+  const rim=zs.RA||[0,0], three=[(zs.C3||[0,0])[0]+(zs.AB3||[0,0])[0],(zs.C3||[0,0])[1]+(zs.AB3||[0,0])[1]], mid=[(zs.MR||[0,0])[0]+(zs.PT||[0,0])[0],(zs.MR||[0,0])[1]+(zs.PT||[0,0])[1]];
+  const hs=[];
+  if (l.pts===0) hs.push(`He did not score${l.fga+l.fta?` (${l.fgm}/${l.fga} FG, ${l.ftm}/${l.fta} FT)`:""}.`);
+  else {
+    const fgp=M.a+M.u, aShare=M.made?M.am/M.made:NaN, sAShare=MS&&MS.made?MS.am/MS.made:NaN;
+    if (M.made>=3&&aShare<=.4) { hs.push(`He created his own offense: ${M.u} of his ${fgp} field-goal points came without a pass${unTop.length?`, mostly on ${unTop.join(" and ")}`:""}.`);
+      if (fgp>=8) keys.push([.6+(1-aShare)/2,`Self-created scorer tonight: ${M.u} of ${fgp} field-goal points came without an assist${isFinite(sAShare)?` (usually ${pcn(1-sAShare)} of his baskets are unassisted)`:""}.`]); }
+    else if (M.made>=3&&aShare>=.7) { const topB=Object.entries(l.ab||{}).sort((a,b)=>b[1]-a[1])[0];
+      hs.push(`He was a finisher: ${M.am} of his ${M.made} baskets came off a teammate's pass (league average ${pcn(LB.astShare)})${topB?`, ${topB[1]} of them from ${P[topB[0]]?P[topB[0]].family:topB[0]}`:""}.`);
+      if (fgp>=8) keys.push([.5+aShare/3,`Played off his teammates: ${M.am} of ${M.made} baskets were assisted, he finished plays more than he created them.`]); }
+    else if (M.made) hs.push(`A mix of creation and finishing: ${M.am} of his ${M.made} baskets were assisted, ${M.made-M.am} he made on his own${unTop.length?` (${unTop.join(", ")})`:""}.`);
+    const geo=[]; if (rim[1]) geo.push(`${rim[0]}/${rim[1]} at the rim`); if (mid[1]) geo.push(`${mid[0]}/${mid[1]} in the paint and mid-range`); if (three[1]) geo.push(`${three[0]}/${three[1]} from three`);
+    if (geo.length) hs.push(`Shot map: ${geo.join(", ")}.`);
+    const share3=l.fga?three[1]/l.fga:NaN, usual3=S&&S.fga?S.a3/S.fga:NaN;
+    if (isFinite(usual3)&&l.fga>=6&&Math.abs(share3-usual3)>=.15) { hs.push(`${share3>usual3?"He leaned on the three":"He attacked inside"} more than usual: ${pcn(share3)} of his shots were threes, against ${pcn(usual3)} on the season.`);
+      keys.push([.45+Math.abs(share3-usual3),`Different shot diet: ${pcn(share3)} of his shots from three against ${pcn(usual3)} usually.`]); }
+    const ftS=l.pts?l.ftm/l.pts:0;
+    if (l.fta>=6&&ftS>=.22) { hs.push(`He lived at the line: ${l.ftm}/${l.fta} free throws, ${pcn(ftS)} of his points${l.fd?`, from ${pl(l.fd,"foul")} drawn`:""}. That is aggressive, downhill basketball (league average ${pcn(LB.ftShare)} of points from free throws).`);
+      keys.push([.55+ftS,`Got to the line ${l.fta} times (${l.ftm} made): ${pcn(ftS)} of his points came from free throws.`]); }
+    else if (l.fta>=4&&l.ftm/l.fta<.6) hs.push(`He got to the line but left points there: ${l.ftm}/${l.fta}.`);
+    const fbS=l.pts?l.fbp/l.pts:0, sFB=S?S.pg("fbp"):NaN;
+    if (l.fbp>=6&&fbS>=.25) { hs.push(`Transition was his weapon: ${l.fbp} fast-break points${isFinite(sFB)?` (he averages ${f1(sFB)})`:""}${l.pot>=4?`, many of them right after ${l.op} turnovers (${l.pot} points off turnovers)`:""}.`);
+      keys.push([.55+fbS,`Damage in transition: ${l.fbp} of his ${l.pts} points on the fast break.`]); }
+    if (l.scp>=4) { hs.push(`${l.scp} second-chance points${l.orb?` (${pl(l.orb,"offensive rebound")} of his own)`:""}: he made the opponent pay for misses.`); keys.push([.4+l.scp/20,`${l.scp} second-chance points from crashing the glass.`]); }
+    if (l.pip>=10&&l.pip/l.pts>=.6) hs.push(`${l.pip} of his points came in the paint.`);
+  }
+  P_.push(["How he scored",hs.join(" ")]);
+  // ---------- shot quality
+  if (l.fga>=4){ const pps=M.fgpts/l.fga, xpps=M.xp/l.fga, mk=M.fgpts-M.xp;
+    const sel=xpps>=LB.pps+.08?"good shot selection, more valuable looks than the league average":xpps<=LB.pps-.08?"tough shot selection, harder looks than the league average":"shot selection around league average";
+    P_.push(["Shot quality",`An average shooter would score ${M.xp.toFixed(1)} points from his ${l.fga} shots (${xpps.toFixed(2)} per shot against ${LB.pps.toFixed(2)} for the league): ${sel}. He scored ${M.fgpts}, so ${mk>=0?"+":""}${mk.toFixed(1)} points of shot-making ${mk>=3?"above average: he converted difficult looks":mk<=-3?"below average: the looks were there but did not fall":"close to expectation"}.`]);
+    if (Math.abs(mk)>=4) keys.push([.55+Math.abs(mk)/20,mk>0?`Hot shot-making: ${M.fgpts} points from shots worth ${M.xp.toFixed(1)} for an average shooter (+${mk.toFixed(1)}).`:`Shots did not fall: ${M.fgpts} points from looks worth ${M.xp.toFixed(1)} (${mk.toFixed(1)}). Selection was ${xpps>=LB.pps?"fine":"part of the problem"}.`]); }
+  // ---------- creating for others
+  const astPts=(l.ash||[]).reduce((s2,a)=>s2+(a[2]?3:2),0), topA=Object.entries(l.at||{}).sort((a,b)=>b[1]-a[1])[0];
+  P_.push(["Creating for others",`${pl(l.ast,"assist")}${S?` (${l.ast>=S.pg("ast")?"+":""}${(l.ast-S.pg("ast")).toFixed(1)} on his average)`:""} for ${pl(l.tov,"turnover")}${l.ast&&l.tov?`, ${(l.ast/l.tov).toFixed(1)} assists per turnover`:""}.${astPts?` His passes produced at least ${astPts} points for teammates${topA&&topA[1]>=2?`, mostly for ${P[topA[0]]?P[topA[0]].family:topA[0]} (${topA[1]})`:""}.`:""}${l.tov>=4?` ${l.tov} turnovers is a lot of possessions given away.`:""}`]);
+  if (astPts>=12) keys.push([.5+astPts/50,`Playmaker: his assists produced ${astPts} points, on top of his own ${l.pts}.`]);
+  // ---------- impact
+  const imp=[], share=on[1]?l.pts/on[1]:NaN, inv=on[1]?(l.pts+astPts)/on[1]:NaN;
+  if (on[1]) imp.push(`While he was on the floor ${l.tm} scored ${on[1]}: ${l.pts} were his (${pcn(share)})${astPts?`, and with his assists he was directly involved in ${pcn(inv)} of them`:""}.`);
+  if (isFinite(onNet)) imp.push(`${l.tm} were ${sgn(onNet)} per 100 possessions with him (${f1(onO)} scored, ${f1(onD)} allowed)${isFinite(offNet)?` and ${sgn(offNet)} in the ${mmss(offSec)} without him`:""}.`);
+  if (isFinite(offNet)&&l.sec>=900){ if (onNet-offNet>=20) imp.push(`The game was decided in his minutes: ${l.tm} were ${(onNet-offNet).toFixed(0)} points per 100 better with him.`); else if (offNet-onNet>=20) imp.push(`${l.tm} did better without him in this game (${sgn(onNet-offNet)} per 100 with him), a stat that can swing a lot in a single game.`); }
+  const oq=(l.oq||[]).map((x,i)=>({i,sec:x[0],pm:x[1]-x[2],pts:l.q[i]||0})).filter(x=>x.sec>=240);
+  if (oq.length>=2){ const best=oq.slice().sort((a,b)=>b.pm-a.pm)[0], worst=oq.slice().sort((a,b)=>a.pm-b.pm)[0], qn=i=>i===4?"overtime":`${ordn(i+1)} quarter`;
+    if (best.pm>=5) imp.push(`His best stretch was the ${qn(best.i)}: ${l.tm} went +${best.pm} in his ${mmss(best.sec)} on court${best.pts?` and he scored ${best.pts}`:""}.`);
+    if (worst.pm<=-6&&worst.i!==best.i) imp.push(`The ${qn(worst.i)} hurt: ${worst.pm} with him on the floor.`);
+    if (best.pm>=8) keys.push([.5+best.pm/30,`Turning point: ${l.tm} won the ${qn(best.i)} by ${best.pm} with him on court.`]); }
+  if (isFinite(share)&&share>=.35&&l.pts>=12) keys.push([.6+share/2,`Carried the scoring: ${pcn(share)} of ${l.tm}'s points while he played${astPts?`, ${pcn(inv)} counting his assists`:""}.`]);
+  const units=(l.lu||[]).filter(u=>D.lu[u[0]].length===5&&u[1]>=180).sort((a,b)=>(b[2]-b[3])-(a[2]-a[3])), best5=units[0];
+  if (best5&&best5[2]-best5[3]>0) imp.push(`Best unit: with ${D.lu[best5[0]].filter(x=>x!==pid).map(x=>P[x]?P[x].family:x).join(", ")} (+${best5[2]-best5[3]} in ${mmss(best5[1])}).`);
+  P_.push(["Impact on the game",imp.join(" ")]);
+  // ---------- defense
+  const oppAll=oposs>3?100*l.os/oposs:NaN; const dd=[`${pl(l.reb,"rebound")} (${l.orb} offensive)${S?` (${l.reb>=S.pg("reb")?"+":""}${(l.reb-S.pg("reb")).toFixed(1)} on his average)`:""}, ${pl(l.stl,"steal")}, ${pl(l.blk,"block")}, ${pl(l.pf,"foul")}.`];
+  if (isFinite(onD)&&isFinite(oppAll)) dd.push(onD<=oppAll-8?`${l.op} struggled with him on the floor: ${f1(onD)} points per 100 against ${f1(oppAll)} over the whole game.`:onD>=oppAll+8?`${l.op} scored more easily with him on the floor: ${f1(onD)} per 100 against ${f1(oppAll)} over the game.`:`${l.op} scored ${f1(onD)} per 100 with him on the floor, close to their ${f1(oppAll)} for the game.`);
+  if (l.stl+l.blk>=4) keys.push([.5+(l.stl+l.blk)/15,`Defensive disruptor: ${pl(l.stl,"steal")} and ${pl(l.blk,"block")}.`]);
+  P_.push(["Defense and rebounding",dd.join(" ")]);
+  // ---------- flow
+  const qtxt=l.q.slice(0,l.q[4]?5:4), qb=qtxt.indexOf(Math.max(...qtxt)), cl=l.cl, late=l.mo.filter(m=>m[0]>=4&&["3PT","2PT","DUNK","STL","BLK"].includes(m[2]));
+  P_.push(["Game flow",`Points by quarter: ${qtxt.join(" / ")}.${Math.max(...qtxt)>0?` His biggest quarter was the ${qb===4?"overtime":ordn(qb+1)} (${qtxt[qb]} points).`:""}${cl[2]||cl[6]||cl[7]?` In the clutch (last 5 minutes, score within 5): ${cl[0]} points, ${cl[1]}/${cl[2]} FG${cl[6]?`, ${cl[5]}/${cl[6]} FT`:""}${cl[7]?`, ${pl(cl[7],"assist")}`:""}${cl[8]?`, ${pl(cl[8],"turnover")}`:""}.`:""}${late.length?` Fourth-quarter plays: ${late.slice(0,4).map(m=>`${m[2]==="3PT"?"three":m[2]==="DUNK"?"dunk":m[2]==="STL"?"steal":m[2]==="BLK"?"block":"basket"} at ${m[1]}`).join(", ")}.`:""}`]);
+  if (cl[0]>=5) keys.push([.6+cl[0]/20,`Clutch: ${cl[0]} points in the last 5 minutes of a close game.`]);
+  // ---------- verdict
   const good=[], work=[];
   if (isFinite(ts)&&l.fga>=5&&(ts>=.6||(isFinite(sTS)&&ts>=sTS+.06))) good.push(`Efficient scoring: ${pc(ts)} true shooting`);
-  if (l.ast>=4&&l.ast>=2*Math.max(l.tov,1)) good.push(`Clean playmaking: ${l.ast} assists, ${l.tov} turnover${l.tov===1?"":"s"}`);
-  const pl=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+  if (l.ast>=4&&l.ast>=2*Math.max(l.tov,1)) good.push(`Clean playmaking: ${pl(l.ast,"assist")}, ${pl(l.tov,"turnover")}`);
   if (l.stl+l.blk>=3) good.push(`Disruptive on defense: ${pl(l.stl,"steal")}, ${pl(l.blk,"block")}`);
   if (l.orb>=3) good.push(`${l.orb} offensive rebounds, extra possessions for his team`);
   if (l.reb>=10) good.push(`Owned the glass: ${l.reb} rebounds`);
@@ -681,10 +738,16 @@ function matchReport(pid,l){
   if (l.fta>=4&&l.ftm/l.fta<.6) work.push(`Free throws: ${l.ftm}/${l.fta}`);
   if (l.pf>=4) work.push(`Foul trouble: ${l.pf} fouls`);
   if (isFinite(onNet)&&isFinite(offNet)&&offNet-onNet>=15&&l.sec>=900) work.push(`Team was ${sgn(onNet-offNet)} per 100 with him on the floor compared with off`);
-  if (!good.length) good.push(l.pm>0?`Positive minutes: ${l.pm>0?"+":""}${l.pm}`:`Solid floor time: ${mmss(l.sec)}`);
+  if (!good.length) good.push(l.pm>0?`Positive minutes: +${l.pm}`:`Floor time: ${mmss(l.sec)}`);
   if (!work.length) work.push("Nothing major: keep the same level");
-  return {head, gr, gcol, q, gs, P_, good, work};
+  const takeaways=keys.sort((a,b)=>b[0]-a[0]).slice(0,3).map(k=>k[1]);
+  if (!takeaways.length) takeaways.push(`${l.pts} points in ${mmss(l.sec)}, ${l.pm>0?"+":""}${l.pm} with him on the floor.`);
+  const mix={a:M.a,u:M.u,ft:l.ftm,fb:l.fbp,sc:l.scp,to:l.pot,pip:l.pip};
+  return {head, gr, gcol, q, gs, P_, good, work, takeaways, mix};
 }
+const mixBar=(m,pts)=>{ if (!pts) return ""; const seg=[["Assisted baskets",m.a,"#2563eb"],["Self-created baskets",m.u,"#ff5a1f"],["Free throws",m.ft,"#16a34a"]].filter(x=>x[1]>0);
+  return `<div style="display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0 4px">${seg.map(([k,v,c])=>`<i title="${k}: ${v}" style="width:${v/pts*100}%;background:${c}"></i>`).join("")}</div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:.92em;color:#666">${seg.map(([k,v,c])=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${c};margin-right:4px"></i>${k} ${v}</span>`).join("")}${m.fb?`<span>· Fast break ${m.fb}</span>`:""}${m.sc?`<span>· Second chance ${m.sc}</span>`:""}${m.to?`<span>· Off turnovers ${m.to}</span>`:""}${m.pip?`<span>· Paint ${m.pip}</span>`:""}</div>`; };
 function reportCard(pid){
   const played=BYP[pid].filter(x=>!x.dnp); if (!played.length) return "";
   if (PS.rep==null||!played.some(x=>x.g===PS.rep)) PS.rep=played.at(-1).g;
@@ -699,7 +762,8 @@ function reportCard(pid){
       <div style="text-align:center"><div class="grade" style="background:${r.gcol}" title="Game score ${r.gs.toFixed(1)}">${r.gr}</div><div class="sm mut" style="margin-top:4px">Match grade</div></div></div>
     <div class="box">${box.map(([k,v])=>`<span><b>${esc(v)}</b>${k}</span>`).join("")}</div>
     <details id="mrd" ${PS.repOpen?"open":""}><summary style="padding:4px 20px 12px;color:var(--acc)">Read the match report</summary>
-    <div class="body">${r.P_.map(([h,t],i)=>`<div class="${i===0?"wide":""}"><h3>${esc(h)}</h3><p>${esc(t)}</p>${h==="Game flow"?`<div class="qbar">${qtxt.map((v,i)=>`<div><i style="height:${Math.round(v/mx*40)+2}px"></i>${i===4?"OT":"Q"+(i+1)}: ${v}</div>`).join("")}</div>`:""}</div>`).join("")}
+    <div class="body"><div class="wide" style="margin-top:12px;background:var(--soft);border-radius:12px;padding:12px 16px"><h3 style="margin:0 0 4px">Key takeaways</h3><ul style="margin:0;padding-left:18px">${r.takeaways.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+      ${r.P_.map(([h,t],i)=>`<div class="${i===0||h==="How he scored"?"wide":""}"><h3>${esc(h)}</h3><p>${esc(t)}</p>${h==="How he scored"?mixBar(r.mix,l.pts):""}${h==="Game flow"?`<div class="qbar">${qtxt.map((v,i)=>{ const o=(l.oq||[])[i]; return `<div><i style="height:${Math.round(v/mx*40)+2}px"></i>${i===4?"OT":"Q"+(i+1)}: ${v} pts${o&&o[0]?`<br>${o[1]-o[2]>0?"+":""}${o[1]-o[2]} on court`:""}</div>`; }).join("")}</div>`:""}</div>`).join("")}
       <div class="wide"><h3>Verdict</h3><div class="vg"><div><b>What went well</b><ul>${r.good.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><b>To work on</b><ul>${r.work.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div></div>
       <div class="wide" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="mrcp">Copy report</button>${G0.yt&&G0.yt.startsWith("https://")?`<a class="btn" href="${esc(G0.yt)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Watch the game</a>`:""}</div>
       <p class="note wide">Grade compares his game score with every individual game this season (10+ minutes): A+ is the top 5%. Comparisons use his other games this season.</p></div></details></div>`;
@@ -709,7 +773,7 @@ function bindReport(pid){
   sel.addEventListener("change",e=>{ PS.rep=+e.target.value; PS.repOpen=true; $("#mrc").outerHTML=reportCard(pid); bindReport(pid); });
   $("#mrd")?.addEventListener("toggle",e=>{ PS.repOpen=e.target.open; });
   $("#mrcp")?.addEventListener("click",async()=>{ const l=BYP[pid].find(x=>x.g===PS.rep), r=matchReport(pid,l), G0=G[l.g];
-    const txt=`${fullName(P[pid])} · ${G0.label} ${l.h?"vs":"@"} ${l.op} (${l.w?"W":"L"} ${l.ts}-${l.os}) · grade ${r.gr}\n${r.head}.\n\n${l.pts} PTS · ${l.reb} REB · ${l.ast} AST · ${l.stl} STL · ${l.blk} BLK · ${l.tov} TOV · FG ${l.fgm}/${l.fga} · 3P ${l.m3}/${l.a3} · FT ${l.ftm}/${l.fta} · ${l.pm>0?"+":""}${l.pm} in ${mmss(l.sec)}\n\n`+
+    const txt=`${fullName(P[pid])} · ${G0.label} ${l.h?"vs":"@"} ${l.op} (${l.w?"W":"L"} ${l.ts}-${l.os}) · grade ${r.gr}\n${r.head}.\n\nKey takeaways\n- ${r.takeaways.join("\n- ")}\n\n${l.pts} PTS · ${l.reb} REB · ${l.ast} AST · ${l.stl} STL · ${l.blk} BLK · ${l.tov} TOV · FG ${l.fgm}/${l.fga} · 3P ${l.m3}/${l.a3} · FT ${l.ftm}/${l.fta} · ${l.pm>0?"+":""}${l.pm} in ${mmss(l.sec)}\n\n`+
       r.P_.map(([h,t])=>`${h}\n${t}`).join("\n\n")+`\n\nWhat went well\n- ${r.good.join("\n- ")}\n\nTo work on\n- ${r.work.join("\n- ")}`;
     try { await navigator.clipboard.writeText(txt); toast("Report copied"); } catch(e){ toast("Copy blocked by the browser"); } });
 }
@@ -732,7 +796,7 @@ const DOC_CSS=`<style>.pg{width:794px;height:1123px;background:#fff;color:#14141
 .pg th{color:#777;font-weight:600;font-size:10.5px}.pg td:first-child,.pg th:first-child{text-align:left}
 .pg .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}.pg .dbar{display:grid;grid-template-columns:130px 1fr 40px;gap:8px;align-items:center;margin:5px 0;font-size:12px}
 .pg .dbar .dt{display:block;background:#eee;border-radius:5px;overflow:hidden;height:9px}.pg .dbar .dt em{display:block;height:9px;border-radius:5px;background:linear-gradient(90deg,#dc2626,#f59e0b 45%,#16a34a)}.pg .dbar b{text-align:right}
-.pg p{margin:0 0 6px}.pg .note{font-size:10px;color:#888}.pg .ft{position:absolute;left:34px;right:34px;bottom:18px;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#777;border-top:1px solid #e4e1d9;padding-top:8px}
+.pg p{margin:0 0 6px}.pg .fitme{}.pg.fitme .ft{background:#fff}.pg .note{font-size:10px;color:#888}.pg .ft{position:absolute;left:34px;right:34px;bottom:18px;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#777;border-top:1px solid #e4e1d9;padding-top:8px}
 .pg .gr{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:800;flex:none}
 .pg .chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.pg .chips span{background:#f3f1ec;border-radius:6px;padding:3px 8px;font-size:12px}.pg .chips b{font-family:"Barlow Condensed",sans-serif;font-size:16px;margin-right:2px}
 .pg .vg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pg .vg>div{background:#f3f1ec;border-radius:8px;padding:8px 10px}.pg .vg ul{margin:4px 0 0;padding-left:16px}
@@ -768,7 +832,8 @@ function dossierDoc(pid){
     ${rep?`<div style="display:flex;justify-content:space-between;gap:14px;align-items:center"><div><h2 style="margin:0">Latest game · ${esc(G[lastG.g].label)} ${lastG.h?"vs":"@"} ${esc(lastG.op)} · ${lastG.w?"W":"L"} ${lastG.ts}-${lastG.os}</h2>
         <p style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;margin:6px 0 0;line-height:1.1">${esc(rep.head)}</p></div><div class="gr" style="background:${rep.gcol}">${rep.gr}</div></div>
       <div class="chips">${[["MIN",mmss(lastG.sec)],["PTS",lastG.pts],["REB",lastG.reb],["AST",lastG.ast],["STL",lastG.stl],["BLK",lastG.blk],["TOV",lastG.tov],["FG",`${lastG.fgm}/${lastG.fga}`],["3P",`${lastG.m3}/${lastG.a3}`],["FT",`${lastG.ftm}/${lastG.fta}`],["+/-",(lastG.pm>0?"+":"")+lastG.pm]].map(([k,x])=>`<span><b>${esc(x)}</b>${k}</span>`).join("")}</div>
-      ${rep.P_.filter(([h])=>["Scoring","Playmaking","Impact"].includes(h)).map(([h,t])=>`<p><b>${h}.</b> ${esc(t)}</p>`).join("")}
+      <div style="background:#f3f1ec;border-radius:8px;padding:8px 12px;margin:6px 0"><b>Key takeaways</b><ul style="margin:4px 0 0;padding-left:16px">${rep.takeaways.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+      ${rep.P_.filter(([h])=>["How he scored","Impact on the game"].includes(h)).map(([h,t])=>`<p><b>${h}.</b> ${esc(t)}</p>${h==="How he scored"?mixBar(rep.mix,lastG.pts):""}`).join("")}
       <div class="vg"><div><b>What went well</b><ul>${rep.good.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><b>To work on</b><ul>${rep.work.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
     <h2>Last games</h2><table><thead><tr><th>Game</th><th>Opp</th><th>Result</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG</th><th>3P</th><th>FT</th><th>+/-</th><th>Grade</th></tr></thead><tbody>
       ${last.map(l=>{ const q=lg.filter(x=>x<=gmsc(l)).length/lg.length; return `<tr><td>${esc(G[l.g].label)} · ${esc(G[l.g].date.slice(5))}</td><td>${l.h?"vs":"@"} ${esc(tcode(l.op))}</td><td>${l.w?"W":"L"} ${l.ts}-${l.os}</td><td>${mmss(l.sec)}</td><td><b>${l.pts}</b></td><td>${l.reb}</td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.fgm}/${l.fga}</td><td>${l.m3}/${l.a3}</td><td>${l.ftm}/${l.fta}</td><td>${l.pm>0?"+":""}${l.pm}</td><td><b>${gradeOf(q)[0]}</b></td></tr>`; }).join("")}</tbody></table>
@@ -780,19 +845,24 @@ function dossierDoc(pid){
 }
 function reportDoc(pid,g){
   const p=P[pid], l=BYP[pid].find(x=>x.g===g&&!x.dnp); if(!l) return "";
-  const r=matchReport(pid,l), qs=l.q.slice(0,l.q[4]?5:4), mx=Math.max(1,...qs);
-  return `<div class="pg">${docBand(p)}<div class="in">
+  const r=matchReport(pid,l), qs=l.q.slice(0,l.q[4]?5:4), mx=Math.max(1,...qs), sec=h=>r.P_.find(x=>x[0]===h);
+  const para=h=>{ const x=sec(h); return x?`<h2>${esc(h)}</h2><p>${esc(x[1])}</p>`:""; };
+  return `<div class="pg fitme">${docBand(p)}<div class="in">
     <div style="display:flex;justify-content:space-between;gap:14px;align-items:center"><div><h2 style="margin:0">Match report · ${esc(G[l.g].label)} ${l.h?"vs":"@"} ${esc(l.op)} · ${l.w?"W":"L"} ${l.ts}-${l.os} · ${esc(fxDate({date:G[l.g].date}))}</h2>
-      <p style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;margin:6px 0 0;line-height:1.08">${esc(r.head)}</p></div><div class="gr" style="background:${r.gcol}">${r.gr}</div></div>
+      <p style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;margin:6px 0 0;line-height:1.08">${esc(r.head)}</p></div><div class="gr" style="background:${r.gcol}">${r.gr}</div></div>
     <div class="chips">${[["MIN",mmss(l.sec)],["PTS",l.pts],["REB",l.reb],["AST",l.ast],["STL",l.stl],["BLK",l.blk],["TOV",l.tov],["FG",`${l.fgm}/${l.fga}`],["3P",`${l.m3}/${l.a3}`],["FT",`${l.ftm}/${l.fta}`],["+/-",(l.pm>0?"+":"")+l.pm]].map(([k,x])=>`<span><b>${esc(x)}</b>${k}</span>`).join("")}</div>
-    <div class="two"><div>${r.P_.slice(0,3).map(([h,t])=>`<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join("")}</div>
-      <div>${r.P_.slice(3).map(([h,t])=>`<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join("")}
-        <div style="display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:6px">${qs.map((v,i)=>`<div style="flex:1;text-align:center;font-size:11px;color:#666"><i style="display:block;height:${Math.round(v/mx*48)+2}px;background:#ff5a1f;border-radius:3px 3px 0 0;margin-bottom:3px"></i>${i===4?"OT":"Q"+(i+1)}: ${v}</div>`).join("")}</div></div></div>
-    <h2>Shots in this game</h2><div class="two"><div>${svgImg(courtSVG(l.sh.map(x=>{ const [cx,cy]=cxy(x[0],x[1]); return x[2]?`<circle cx="${cx}" cy="${cy}" r="2.6" fill="var(--made)" stroke="#fff" stroke-width=".5"/>`:`<g stroke="var(--miss)" stroke-width="1.1"><line x1="${cx-1.8}" y1="${cy-1.8}" x2="${+cx+1.8}" y2="${+cy+1.8}"/><line x1="${+cx+1.8}" y1="${cy-1.8}" x2="${cx-1.8}" y2="${+cy+1.8}"/></g>`; }).join("")))}</div>
-      <div><h2 style="margin-top:0">Verdict</h2><div class="vg" style="grid-template-columns:1fr"><div><b>What went well</b><ul>${r.good.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><b>To work on</b><ul>${r.work.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
-      <p class="note" style="margin-top:8px">Grade compares his game score (${r.gs.toFixed(1)}) with every individual game of the season with 10+ minutes: A+ is the top 5%.</p></div></div></div>
+    <div style="background:#f3f1ec;border-radius:8px;padding:8px 12px"><b>Key takeaways</b><ul style="margin:4px 0 0;padding-left:16px">${r.takeaways.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="two"><div>${para("How he scored")}${mixBar(r.mix,l.pts)}${para("Shot quality")}${para("Creating for others")}</div>
+      <div>${para("Impact on the game")}${para("Defense and rebounding")}${para("Game flow")}
+        <div style="display:flex;gap:6px;align-items:flex-end;height:74px;margin-top:4px">${qs.map((v,i)=>{ const o=(l.oq||[])[i]; return `<div style="flex:1;text-align:center;font-size:10.5px;color:#666"><i style="display:block;height:${Math.round(v/mx*40)+2}px;background:#ff5a1f;border-radius:3px 3px 0 0;margin-bottom:3px"></i>${i===4?"OT":"Q"+(i+1)}: ${v} pts${o&&o[0]?`<br>${o[1]-o[2]>0?"+":""}${o[1]-o[2]} on court`:""}</div>`; }).join("")}</div></div></div>
+    <div class="two" style="margin-top:4px"><div><h2>Shots in this game</h2><div style="width:78%">${svgImg(courtSVG(l.sh.map(x=>{ const [cx,cy]=cxy(x[0],x[1]); return x[2]?`<circle cx="${cx}" cy="${cy}" r="2.6" fill="${x[6]?"#2563eb":"#ff5a1f"}" stroke="#fff" stroke-width=".5"/>`:`<g stroke="var(--miss)" stroke-width="1.1"><line x1="${cx-1.8}" y1="${cy-1.8}" x2="${+cx+1.8}" y2="${+cy+1.8}"/><line x1="${+cx+1.8}" y1="${cy-1.8}" x2="${cx-1.8}" y2="${+cy+1.8}"/></g>`; }).join("")))}</div>
+        <p class="note">Blue: assisted makes · orange: self-created makes · grey crosses: misses.</p></div>
+      <div><h2>Verdict</h2><div class="vg" style="grid-template-columns:1fr"><div><b>What went well</b><ul>${r.good.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><b>To work on</b><ul>${r.work.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
+      <p class="note" style="margin-top:8px">${esc(sec("The game")[1])} Grade: game score compared with every individual game of the season (10+ minutes), A+ = top 5%.</p></div></div></div>
     ${docFoot(`${fullName(p)} · match report · prepared with PioneersBasket · pioneersbasket.com`)}</div>`;
 }
+function fitPages(root){ root.querySelectorAll(".pg.fitme").forEach(pg=>{ const inn=pg.querySelector(".in"); if(!inn) return; let fs=13;
+  while (pg.scrollHeight>1123-2 && fs>9.5){ fs-=.5; inn.style.fontSize=fs+"px"; } }); }
 let libsP=null;
 function loadLibs(){ if (libsP) return libsP; const add=src=>new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=()=>rej(new Error("Could not load "+src)); document.head.appendChild(s); });
   libsP=Promise.all([add("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),add("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")]); return libsP; }
@@ -800,6 +870,7 @@ async function exportPDF(html,filename){
   await loadLibs(); try { await document.fonts.ready; } catch(e){}
   const box=document.createElement("div"); box.style.cssText="position:fixed;left:-10000px;top:0;width:794px;z-index:-1"; box.innerHTML=DOC_CSS+html; document.body.appendChild(box);
   await Promise.all([...box.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{ im.onload=im.onerror=r; })));
+  fitPages(box);
   try {
     const pdf=new window.jspdf.jsPDF({unit:"pt",format:"a4",orientation:"portrait"}), W=pdf.internal.pageSize.getWidth(), Hh=pdf.internal.pageSize.getHeight();
     const pages=[...box.querySelectorAll(".pg")];
@@ -841,6 +912,7 @@ function renderPublic(){
   app.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px"><div><h1 style="font-size:32px">${esc(fullName(p))}</h1><p class="mut" style="margin:4px 0 0">${g!=null?"Match report":"Player dossier"} · Lebanese Basketball League 2026-27</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${g!=null?`<a class="btn" href="#${esc(pid)}" style="text-decoration:none;display:inline-flex;align-items:center">Full dossier</a>`:""}<button class="btn pri" id="pdl">Download PDF</button></div></div>
     <div class="pubwrap" id="pw">${DOC_CSS}${html}</div>`;
+  fitPages($("#pw"));
   const fit=()=>{ const w=Math.min(794,$("#pw").clientWidth), sc=w/794; document.querySelectorAll("#pw .pg").forEach(pg=>{ pg.style.transform=`scale(${sc})`; pg.style.marginBottom=`${-1123*(1-sc)}px`; pg.style.marginRight=`${-794*(1-sc)}px`; }); };
   fit(); addEventListener("resize",fit);
   $("#pdl").addEventListener("click",async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="Preparing…"; try { await exportPDF(html,`${fileBase(p)}_${g!=null?"report":"dossier"}.pdf`); } catch(err){ toast(String(err.message||err)); } b.disabled=false; b.textContent="Download PDF"; });

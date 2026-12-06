@@ -156,7 +156,7 @@ for label, gid, date, yt, final in GAMES:
         for pno, p in T[k]["pl"].items():
             if p.get("starter") == 1:
                 on[int(k)].add(int(pno))
-    acc = collections.defaultdict(lambda: dict(sec=0.0, pf=0, pa=0, posf=0.0, posa=0.0))
+    acc = collections.defaultdict(lambda: dict(sec=0.0, pf=0, pa=0, posf=0.0, posa=0.0, q=[[0.0, 0, 0] for _ in range(5)]))
     lacc = collections.defaultdict(lambda: [0.0, 0, 0, 0.0, 0.0])  # (side, lineup tuple) -> sec, pf, pa, posf, posa
     lkey = lambda side: (side, tuple(sorted(pid_of.get((side, x), "?") for x in on[side])))
     last_t = 0.0
@@ -191,6 +191,7 @@ for label, gid, date, yt, final in GAMES:
                     lacc[lkey(side)][0] += dt
                     for pno in on[side]:
                         acc[(side, pno)]["sec"] += dt
+                        acc[(side, pno)]["q"][min(per, 5) - 1][0] += dt
                 last_t = t
         tno, pno = e.get("tno", 0), e.get("pno", 0)
         margin_before = s1 - s2
@@ -224,9 +225,9 @@ for label, gid, date, yt, final in GAMES:
                 for p_on in on[side]:
                     a = acc[(side, p_on)]
                     if side == tno:
-                        a["pf"] += pts
+                        a["pf"] += pts; a["q"][min(per, 5) - 1][1] += pts
                     else:
-                        a["pa"] += pts
+                        a["pa"] += pts; a["q"][min(per, 5) - 1][2] += pts
             if pno:
                 qpts[(tno, pno)][min(per, 5) - 1] += pts
                 if at != "freethrow" and "fromturnover" in (e.get("qualifier") or []):
@@ -280,12 +281,17 @@ for label, gid, date, yt, final in GAMES:
             sec = mins(p.get("sMinutes"))
             pid = pid_of[(tn, int(pno))]
             shots = []
+            assisted_nums = {e2.get("previousAction") for e2 in pbp if e2.get("actionType") == "assist"}
             for s in t.get("shot", []):
                 if s.get("pno") == int(pno):
                     x, y = s["x"], s["y"]
                     if x > 50:
                         x, y = 100 - x, 100 - y
-                    shots.append([round(x, 1), round(y, 1), s["r"], 1 if s["actionType"] == "3pt" else 0, s.get("per", 1), subidx(s.get("subType"))])
+                    ev = by_num.get(s.get("actionNumber"), {}); qq = ev.get("qualifier") or []
+                    # [x, y, made, is3, period, subtype, assisted, fastbreak, 2nd chance, off turnover]
+                    shots.append([round(x, 1), round(y, 1), s["r"], 1 if s["actionType"] == "3pt" else 0, s.get("per", 1), subidx(s.get("subType")),
+                                  1 if s.get("actionNumber") in assisted_nums and s["r"] else 0, 1 if "fastbreak" in qq else 0,
+                                  1 if "2ndchance" in qq else 0, 1 if "fromturnover" in qq else 0])
             a = acc[(tn, int(pno))]
             c = clutch[(tn, int(pno))]
             lu = []
@@ -308,6 +314,7 @@ for label, gid, date, yt, final in GAMES:
                 fbp=p["sPointsFastBreak"], pip=p["sPointsInThePaint"], scp=p["sPointsSecondChance"],
                 pot=pots[(tn, int(pno))], q=qpts[(tn, int(pno))],
                 on=[round(a["sec"]), a["pf"], a["pa"], round(a["posf"], 2), round(a["posa"], 2)],
+                oq=[[round(v[0]), v[1], v[2]] for v in a["q"]],
                 cl=[c["pts"], c["fgm"], c["fga"], c["tpm"], c["tpa"], c["ftm"], c["fta"], c["ast"], c["tov"], c["reb"], c["stl"]],
                 tm_=[team_sec, tt[k]["fga"], tt[k]["fta"], tt[k]["tov"], tt[k]["oreb"], tt[k]["dreb"], tt[k]["fgm"], tt[k]["pts"],
                      tt[ok]["oreb"], tt[ok]["dreb"], tt[ok]["fga"], tt[ok]["fta"], tt[ok]["tov"], tt[ok]["pts"], tt[ok]["tpa"]],
