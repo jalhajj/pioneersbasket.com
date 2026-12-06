@@ -13,8 +13,28 @@ import numpy as np
 def norm(s):
     return re.sub(r"\s+", " ", (s or "").strip())
 
+LEAGUE = {}  # set from league.json (next to the aliases file) for leagues other than the FLB
+def _case(w):
+    if w.upper().strip(".") in ("II", "III", "IV", "V"):
+        return w.upper()
+    if not (w.isupper() and len(w) > 1) or "." in w:
+        return w
+    return "-".join("'".join(y[:1].upper() + y[1:].lower() for y in x.split("'")) for x in w.split("-"))
+def pname(p):
+    f, fam = norm(p.get("firstName")), norm(p.get("familyName"))
+    if LEAGUE.get("intl"):
+        if p.get("internationalFamilyName") and not (f + fam).isascii():
+            f, fam = norm(p.get("internationalFirstName")), norm(p.get("internationalFamilyName"))
+        fix = LEAGUE.get("names", {}).get(f"{f} {fam}")  # games where the Latin name is missing
+        if fix:
+            f, fam = (fix.split(" ", 1) + [""])[:2]
+        f, fam = " ".join(_case(w) for w in f.split()), " ".join(_case(w) for w in fam.split())
+    return f, fam
 def rawpid(first, fam):
-    return re.sub(r"[^a-z0-9]+", "-", f"{norm(first)} {norm(fam)}".lower()).strip("-")
+    n = f"{norm(first)} {norm(fam)}"
+    if LEAGUE.get("prefix"):
+        n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode()
+    return LEAGUE.get("prefix", "") + re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
 
 def clock_sec(c):
     p = c.split(":")
@@ -37,7 +57,7 @@ def game_stints(d):
     box = {}
     for k in ("1", "2"):
         for pno, p in T[k]["pl"].items():
-            rp = rawpid(p.get("firstName"), p.get("familyName"))
+            rp = rawpid(*pname(p))
             pid[(int(k), int(pno))] = rp
             b = box.setdefault(rp, dict.fromkeys(BOX, 0))
             b["sec"] += mins(p.get("sMinutes"))
@@ -107,7 +127,10 @@ def extract(feeds_dir, ids_file, out):
 
 # ---------------------------------------------------------------- build
 def build(prev_f, raw_dir, games_f, data_f, alias_f, out):
-    prev = json.load(open(prev_f)); D = json.load(open(data_f)); games = json.load(open(games_f))
+    lf = os.path.join(os.path.dirname(os.path.abspath(alias_f)), "league.json")
+    if os.path.exists(lf): LEAGUE.update(json.load(open(lf)))
+    prev = json.load(open(prev_f)) if prev_f and os.path.exists(prev_f) else dict(players=[], stints=[], box={})
+    D = json.load(open(data_f)); games = json.load(open(games_f))
     aliases = json.load(open(alias_f)) if alias_f and os.path.exists(alias_f) else {}
     canon = dict(D.get("alias", {}))  # rawpid -> current pid
     for a, b in aliases.items():
@@ -208,7 +231,7 @@ def build(prev_f, raw_dir, games_f, data_f, alias_f, out):
                       tov=t["tov"] / poss, ast=t["ast"] / max(t["fgm"], 1), opp3=t["opp_m3"] / max(t["opp_a3"], 1),
                       rimfg=rim[tm][0] / max(rim[tm][1], 1), blk=t["blk"] / t["gp"], stl=t["stl"] / t["gp"], forced=t["opp_tov"] / oposs,
                       foreign=sum(1 for pid, pl_ in D["players"].items() if tm in pl_["teams"] and pl_["st"] == "F" and any(l["p"] == pid and not l.get("dnp") for l in D["lines"])))
-    json.dump(dict(model="lebron-style RAPM with box prior, 2025-26 (x0.6) + 2026-27", lam=LAM, league_ortg=round(float(mu), 1),
+    json.dump(dict(model=LEAGUE.get("impact_label") or "lebron-style RAPM with box prior, 2025-26 (x0.6) + 2026-27", lam=LAM, league_ortg=round(float(mu), 1),
                    players=res, teams={k: {a: round(b, 4) if isinstance(b, float) else b for a, b in v.items()} for k, v in tp.items()}),
               open(out, "w"), separators=(",", ":"))
     print("players rated", len(res), "rows", len(rows), "league pts/100", round(float(mu), 1))

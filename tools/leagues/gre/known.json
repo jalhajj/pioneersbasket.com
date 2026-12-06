@@ -1,0 +1,374 @@
+{
+"2902690": {
+"date": "2026-10-10",
+"home": "Peristeri Betsson",
+"away": "Iraklis BC",
+"done": true
+},
+"2902687": {
+"date": "2026-10-17",
+"home": "Kolossos H Hotels Collection",
+"away": "PAOK BC",
+"done": true
+},
+"2902689": {
+"date": "2026-10-17",
+"home": "Doxa Lefkadas ELABET",
+"away": "Promitheas Patras VIKOS COLA",
+"done": true
+},
+"2902682": {
+"date": "2026-10-03",
+"home": "Kolossos H Hotels Collection",
+"away": "\u0394\u03cc\u03be\u03b1 \u039b\u03b5\u03c5\u03ba\u03ac\u03b4\u03b1\u03c2",
+"done": true
+},
+"2902692": {
+"date": "2026-10-10",
+"home": "Maroussi",
+"away": "Mykonos Betsson BC",
+"done": true
+},
+"2902681": {
+"date": "2026-10-03",
+"home": "Mykonos Betsson BC",
+"away": "PAOK BC",
+"done": true
+},
+"2902694": {
+"date": "2026-10-10",
+"home": "PAOK BC",
+"away": "DOXA LEFKADAS ELABET",
+"done": true
+},
+"2902683": {
+"date": "2026-10-03",
+"home": "Promitheas Patras VIKOS COLA",
+"away": "Peristeri Betsson",
+"done": true
+},
+"2902705": {
+"date": "2026-10-24",
+"home": "Peristeri Betsson",
+"away": "Maroussi",
+"done": true
+},
+"2902698": {
+"date": "2026-10-10",
+"home": "Aris BC",
+"away": "AEK BC",
+"done": true
+},
+"2902684": {
+"date": "2026-10-03",
+"home": "AEK BC",
+"away": "Maroussi",
+"done": true
+},
+"2902686": {
+"date": "2026-10-04",
+"home": "Panathinaikos BC AKTOR",
+"away": "\u0392\u0399\u039a\u039f\u03a3 \u03a6ALCONS",
+"done": true
+},
+"2902701": {
+"date": "2026-10-24",
+"home": "Doxa Lefkadas ELABET",
+"away": "Iraklis BC",
+"done": true
+},
+"2902693": {
+"date": "2026-10-17",
+"home": "Aris BC",
+"away": "Maroussi",
+"done": true
+},
+"2902712": {
+"date": "2026-10-31",
+"home": "\u0392\u0399\u039a\u039f\u03a3 \u03a6alkons",
+"away": "AEK BC",
+"done": true
+},
+"2902685": {
+"date": "2026-10-03",
+"home": "ASK Karditsa IAPONIKI",
+"away": "Aris BC",
+"done": true
+},
+"2902691": {
+"date": "2026-10-17",
+"home": "Iraklis BC",
+"away": "ASK Karditsa IAPONIKI",
+"done": true
+},
+"2902702": {
+"date": "2026-10-11",
+"home": "Olympiacos Piraeus",
+"away": "Kolossos H Hotels Collection",
+"done": true
+},
+"2902707": {
+"date": "2026-11-07",
+"home": "Kolossos H Hotels Collection",
+"away": "Peristeri Betsson",
+"done": true
+},
+"2902714": {
+"date": "2026-10-31",
+"home": "ASK Karditsa IAPONIKI",
+"away": "Kolossos H Hotels Collection",
+"done": true
+},
+"2902700": {
+"date": "2026-10-10",
+"home": "Promitheas Patras VIKOS COLA",
+"away": "Panathinaikos BC AKTOR",
+"done": true
+},
+"2902695": {
+"date": "2026-10-18",
+"home": "\u0392\u0399\u039a\u039f\u03a3 \u03a6ALCONS",
+"away": "Olympiacos Piraeus",
+"done": true
+},
+"2902699": {
+"date": "2026-10-24",
+"home": "Mykonos Betsson BC",
+"away": "Aris BC",
+"done": true
+},
+"2902688": {
+"date": "2026-10-04",
+"home": "Iraklis BC",
+"away": "Olympiacos Piraeus",
+"done": true
+},
+"2902715": {
+"date": "2026-11-08",
+"home": "AEK BC",
+"away": "Panathinaikos BC AKTOR",
+"done": true
+},
+"2902706": {
+"date": "2026-10-24",
+"home": "Panathinaikos BC AKTOR",
+"away": "ASK Karditsa IAPONIKI",
+"done": true
+},
+"2902718": {
+"date": "2026-10-31",
+"home": "Maroussi",
+"away": "Promitheas Patras VIKOS COLA",
+"done": true
+},
+"2902704": {
+"date": "2026-10-17",
+"home": "AEK BC",
+"away": "Mykonos Betsson BC",
+"done": true
+},
+"2902709": {
+"date": "2026-11-07",
+"home": "Iraklis BC",
+"away": "Mykonos Betsson BC",
+"done": true
+},
+"2902710": {
+"date": "2026-10-25",
+"home": "Promitheas Patras VIKOS COLA",
+"away": "Olympiacos Piraeus",
+"done": true
+},
+"2902696": {
+"date": "2026-10-10",
+"home": "ASK Karditsa IAPONIKI",
+"away": "\u0392\u0399\u039a\u039f\u03a3 \u03a6ALCONS",
+"done": true
+},
+"2902703": {
+"date": "2026-10-24",
+"home": "PAOK BC",
+"away": "AEK BC",
+"done": true
+},
+"2902708": {
+"date": "2026-10-25",
+"home": "Kolossos H Hotels Collection",
+"away": "\u0392\u0399\u039a\u039f\u03a3 \u03a6alkons",
+"done": true
+},
+"2902721": {
+"date": "2026-11-14",
+"home": "ASK Karditsa IAPONIKI",
+"away": "PAOK BC",
+"done": true
+},
+"2902722": {
+"date": "2026-11-01",
+"home": "Olympiacos Piraeus",
+"away": "Peristeri Betsson",
+"done": true
+},
+"2902720": {
+"date": "2026-10-31",
+"home": "Iraklis BC",
+"away": "PAOK BC",
+"done": true
+},
+"2902697": {
+"date": "2026-10-18",
+"home": "Panathinaikos BC AKTOR",
+"away": "Peristeri Betsson",
+"done": true
+},
+"2902717": {
+"date": "2026-11-08",
+"home": "Maroussi",
+"away": "Olympiacos Piraeus",
+"done": false
+},
+"2902716": {
+"date": "2026-10-31",
+"home": "Mykonos Betsson BC",
+"away": "Doxa Lefkadas ELABET",
+"done": true
+},
+"2902731": {
+"date": "2026-11-21",
+"home": "Kolossos H Hotels Collection",
+"away": "Promitheas Patras VIKOS COLA",
+"done": true
+},
+"2902719": {
+"date": "2026-11-14",
+"home": "AEK BC",
+"away": "Doxa Lefkadas ELABET",
+"done": true
+},
+"2902713": {
+"date": "2026-11-07",
+"home": "PAOK BC",
+"away": "\u0392\u0399\u039a\u039f\u03a3 \u03a6alkons",
+"done": true
+},
+"2902711": {
+"date": "2026-11-07",
+"home": "Promitheas Patras VIKOS COLA",
+"away": "ASK Karditsa IAPONIKI",
+"done": true
+},
+"2902723": {
+"date": "2026-11-01",
+"home": "Aris BC",
+"away": "Panathinaikos BC AKTOR",
+"done": true
+},
+"2902725": {
+"date": "2026-11-15",
+"home": "Panathinaikos BC AKTOR",
+"away": "Kolossos H Hotels Collection",
+"done": true
+},
+"2902724": {
+"date": "2026-11-14",
+"home": "Promitheas Patras VIKOS COLA",
+"away": "Iraklis BC",
+"done": true
+},
+"2902727": {
+"date": "2026-11-15",
+"home": "Peristeri Betsson",
+"away": "Mykonos Betsson BC",
+"done": true
+},
+"2902728": {
+"date": "2026-11-15",
+"home": "\u0392\u0399\u039a\u039f\u03a3 \u03a6alkons",
+"away": "Maroussi",
+"done": true
+},
+"2902736": {
+"date": "2026-11-22",
+"home": "ASK Karditsa IAPONIKI",
+"away": "Olympiacos Piraeus",
+"done": true
+},
+"2902726": {
+"date": "2026-11-07",
+"home": "Doxa Lefkadas ELABET",
+"away": "Aris BC",
+"done": true
+},
+"2902729": {
+"date": "2026-11-15",
+"home": "Aris BC",
+"away": "Olympiacos Piraeus",
+"done": true
+},
+"2902742": {
+"date": "2026-12-05",
+"home": "Maroussi",
+"away": "Iraklis BC",
+"done": true
+},
+"2902733": {
+"date": "2026-11-21",
+"home": "PAOK BC",
+"away": "Aris BC",
+"done": true
+},
+"2902750": {
+"date": null,
+"home": "",
+"away": "",
+"done": false
+},
+"2902730": {
+"date": "2026-11-21",
+"home": "Iraklis BC",
+"away": "AEK BC",
+"done": true
+},
+"2902732": {
+"date": "2026-11-21",
+"home": "Doxa Lefkadas ELABET",
+"away": "Peristeri Betsson",
+"done": true
+},
+"2902735": {
+"date": "2026-11-22",
+"home": "Mykonos Betsson BC",
+"away": "\u0392\u0399\u039a\u039f\u03a3 \u03a6alkons",
+"done": true
+},
+"2902738": {
+"date": "2026-12-05",
+"home": "PAOK BC",
+"away": "Promitheas Patras VIKOS COLA",
+"done": true
+},
+"2902744": {
+"date": "2026-12-05",
+"home": "Peristeri Betsson",
+"away": "ASK Karditsa IAPONIKI",
+"done": true
+},
+"2902734": {
+"date": "2026-11-21",
+"home": "Panathinaikos BC AKTOR",
+"away": "Maroussi",
+"done": true
+},
+"2902748": {
+"date": "2026-12-06",
+"home": "Mykonos Betsson BC",
+"away": "Panathinaikos BC AKTOR",
+"done": false
+},
+"2902741": {
+"date": "2026-12-05",
+"home": "AEK BC",
+"away": "Kolossos H Hotels Collection",
+"done": true
+}
+}

@@ -1,0 +1,100 @@
+{
+ "order": 2,
+ "code": "gre",
+ "name": "Greece",
+ "full": "Greek Basket League",
+ "short": "GBL",
+ "season": "2026-27",
+ "tag": "#GBL #GreekBasketball",
+ "tagAr": "#GBL",
+ "genius_prefix": "ESAKE",
+ "comps": [
+  "49915"
+ ],
+ "prefix": "gre:",
+ "intl": true,
+ "status": false,
+ "impact_label": "lebron-style RAPM with box prior, 2026-27",
+ "impact_span": "this season",
+ "teams": {
+  "AEK BC": "AEK",
+  "Aris BC": "Aris",
+  "VIKOS Φalcons": "Vikos Falcons",
+  "VIKOS ΦALCONS": "Vikos Falcons",
+  "Iraklis BC": "Iraklis",
+  "ASK Karditsa IAPONIKI": "Karditsa",
+  "Kolossos H Hotels Collection": "Kolossos",
+  "Doxa Lefkadas ELABET": "Doxa Lefkadas",
+  "DOXA LEFKADAS ELABET": "Doxa Lefkadas",
+  "Doxa Lefkadas": "Doxa Lefkadas",
+  "Maroussi": "Maroussi",
+  "Mykonos Betsson BC": "Mykonos",
+  "Olympiacos Piraeus": "Olympiacos",
+  "Panathinaikos BC AKTOR": "Panathinaikos",
+  "PAOK BC": "PAOK",
+  "Peristeri Betsson": "Peristeri",
+  "Promitheas Patras VIKOS COLA": "Promitheas"
+ },
+ "team_meta": {
+  "AEK": [
+   "#d4a017",
+   "AEK"
+  ],
+  "Aris": [
+   "#f2c94c",
+   "ARI"
+  ],
+  "Vikos Falcons": [
+   "#1d3f8a",
+   "FAL"
+  ],
+  "Iraklis": [
+   "#1e5aa8",
+   "IRA"
+  ],
+  "Karditsa": [
+   "#b3202a",
+   "KAR"
+  ],
+  "Kolossos": [
+   "#0b6fb8",
+   "KOL"
+  ],
+  "Doxa Lefkadas": [
+   "#16376b",
+   "LEF"
+  ],
+  "Maroussi": [
+   "#2b7a3d",
+   "MAR"
+  ],
+  "Mykonos": [
+   "#0f8fbf",
+   "MYK"
+  ],
+  "Olympiacos": [
+   "#c8102e",
+   "OLY"
+  ],
+  "Panathinaikos": [
+   "#00753b",
+   "PAO"
+  ],
+  "PAOK": [
+   "#1a1a1a",
+   "PAOK"
+  ],
+  "Peristeri": [
+   "#1a5fb4",
+   "PER"
+  ],
+  "Promitheas": [
+   "#e0661a",
+   "PRO"
+  ]
+ },
+ "names": {
+  "Ντένβερ Τζοουνσ": "Denver-D'Onne JONES",
+  "Ντένβερ Τζοουνς": "Denver-D'Onne JONES"
+ }
+}

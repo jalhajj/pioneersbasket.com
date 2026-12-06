@@ -46,8 +46,36 @@ def subidx(s):
 import difflib, unicodedata
 def fold(x):
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKD", x or "").encode("ascii", "ignore").decode().lower().strip())
+# other leagues: league.json next to the status file ({"prefix": "gre:", "intl": true, "teams": {raw name: display name}})
+_lf = os.path.join(os.path.dirname(os.path.abspath(status_f)), "league.json")
+LEAGUE = json.load(open(_lf)) if os.path.exists(_lf) else {}
+PFX = LEAGUE.get("prefix", "")
+_TM = {k.lower(): v for k, v in LEAGUE.get("teams", {}).items()}
+def _case(w):
+    if w.upper().strip(".") in ("II", "III", "IV", "V"):
+        return w.upper()
+    if not (w.isupper() and len(w) > 1) or "." in w:
+        return w
+    return "-".join("'".join(y[:1].upper() + y[1:].lower() for y in x.split("'")) for x in w.split("-"))
+def pname(p):
+    """(first, family) as shown; other leagues use the Latin-script international name and fix ALL-CAPS names."""
+    f, fam = norm(p.get("firstName")), norm(p.get("familyName"))
+    if LEAGUE.get("intl"):
+        if p.get("internationalFamilyName") and not (f + fam).isascii():
+            f, fam = norm(p.get("internationalFirstName")), norm(p.get("internationalFamilyName"))
+        fix = LEAGUE.get("names", {}).get(f"{f} {fam}")  # games where the Latin name is missing
+        if fix:
+            f, fam = (fix.split(" ", 1) + [""])[:2]
+        f, fam = " ".join(_case(w) for w in f.split()), " ".join(_case(w) for w in fam.split())
+    return f, fam
+def tname(t):
+    raw = norm(t.get("nameInternational") or t.get("name")) if LEAGUE else norm(t.get("name"))
+    return _TM.get(raw.lower(), raw)
 def rawpid(first, fam):
-    return re.sub(r"[^a-z0-9]+", "-", f"{norm(first)} {norm(fam)}".lower()).strip("-")
+    n = f"{norm(first)} {norm(fam)}"
+    if PFX:  # FLB ids stay exactly as before (agents' saved lists use them)
+        n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode()
+    return PFX + re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
 ALIAS = {}
 for fn in ("player_aliases.json", "name_fixes.json"):
     fp = os.path.join(os.path.dirname(os.path.abspath(status_f)), fn)
@@ -67,11 +95,11 @@ for label, gid, date, yt, final in GAMES:
     dd = json.load(open(os.path.join(raw, f"{gid}.json")))
     for k in ("1", "2"):
         for p in dd["tm"][k]["pl"].values():
-            first, fam = norm(p.get("firstName")), norm(p.get("familyName"))
+            first, fam = pname(p)
             rp = rawpid(first, fam); find(rp)
             seen_names[rp] = (first, fam)
             if mins(p.get("sMinutes")) > 0: apps[rp] += 1
-            slots[(norm(dd["tm"][k]["name"]), str(p.get("shirtNumber", "")))].add(rp)
+            slots[(tname(dd["tm"][k]), str(p.get("shirtNumber", "")))].add(rp)
 for a, b in ALIAS.items():
     pa, pb = rawpid(*(a.split(" ", 1) + [""])[:2]), rawpid(*(b.split(" ", 1) + [""])[:2])
     if pa in seen_names or pb in seen_names:
@@ -106,7 +134,7 @@ teams = set()
 for label, gid, date, yt, final in GAMES:
     d = json.load(open(os.path.join(raw, f"{gid}.json")))
     T = d["tm"]
-    names = {k: norm(T[k]["name"]) for k in ("1", "2")}
+    names = {k: tname(T[k]) for k in ("1", "2")}
     score = {k: T[k]["score"] for k in ("1", "2")}
     if final:
         score = {"1": final[0], "2": final[1]}
@@ -119,7 +147,7 @@ for label, gid, date, yt, final in GAMES:
     pid_of = {}
     for k in ("1", "2"):
         for pno, p in T[k]["pl"].items():
-            first, fam = norm(p.get("firstName")), norm(p.get("familyName"))
+            first, fam = pname(p)
             pid = CANON.get(rawpid(first, fam), rawpid(first, fam))
             pid_of[(int(k), int(pno))] = pid
             cf, cfam = seen_names.get(pid, (first, fam))
@@ -258,7 +286,7 @@ for label, gid, date, yt, final in GAMES:
                     if x > 50:
                         x, y = 100 - x, 100 - y
                     ast_shots[(tno, pno)].append([round(x, 1), round(y, 1), 1 if src["actionType"] == "3pt" else 0])
-                moments[(tno, pno)].append([per, e["clock"][:5], "AST", f'to {norm(src.get("firstName",""))[:1]}. {norm(src.get("familyName",""))} ({src.get("subType") or src["actionType"]})'])
+                moments[(tno, pno)].append([per, e["clock"][:5], "AST", f'to {pname(src)[0][:1]}. {pname(src)[1]} ({src.get("subType") or src["actionType"]})'])
         # highlight moments
         if pno and tno in (1, 2):
             q = e.get("qualifier") or []
@@ -335,4 +363,5 @@ print("games", len(games_out), "players", len(players), "lines", len(lines), "by
 print("MERGED SPELLINGS:", len(MERGES)); print("\n".join(MERGES))
 unk = sorted({f'{v["first"]} {v["family"]} ({v["teams"][0]})' for pid, v in players.items()
               if v["st"] == "?" and any(l["p"] == pid and l.get("sec") for l in lines)})
+if LEAGUE and not LEAGUE.get("status"): unk = []
 print("UNKNOWN STATUS (played):", len(unk)); print("\n".join(unk))

@@ -10,9 +10,13 @@ head = ('<meta name="robots" content="noindex,nofollow">\n<script src="config.js
         '<script src="auth.js"></script>\n</head>')
 s = s.replace("</head>", head, 1).replace("<title>FLB Agent Hub</title>", "<title>Agent Hub · PioneersBasket</title>", 1)
 open(os.path.join(ag, "index.html"), "w").write(s)
-for f in ("data.json", "history.json", "schedule.json", "impact.json", "pioneers.png", "league.png"):
+for f in ("data.json", "history.json", "schedule.json", "impact.json", "leagues.json", "pioneers.png", "league.png"):
     if os.path.exists(os.path.join(site, f)):
         shutil.copy(os.path.join(site, f), os.path.join(ag, f))
+# other leagues (update_leagues.py): agents/leagues/<code>/data.json + impact.json
+if os.path.isdir(os.path.join(site, "leagues")):
+    shutil.rmtree(os.path.join(ag, "leagues"), ignore_errors=True)
+    shutil.copytree(os.path.join(site, "leagues"), os.path.join(ag, "leagues"))
 # public share page: same app in read-only mode, one player at a time (pioneersbasket.com/p/#player-id)
 pub = os.path.join(web, "p"); os.makedirs(pub, exist_ok=True)
 src = open(os.path.join(site, "index.html")).read()

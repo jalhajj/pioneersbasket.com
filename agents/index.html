@@ -61,13 +61,14 @@ td:first-child,th:first-child{text-align:left}
 <header class="top"><div class="wrap">
   <a class="brand" href="#roster"><span>PioneersBasket <b>Agent Hub</b></span></a>
   <span class="who" id="who"></span>
+  <select id="lgsel" aria-label="League" hidden style="min-height:36px;padding:4px 10px;font-size:14px;border-radius:10px;background:#1f1f1f;color:#fff;border:1px solid #4a4a4a;width:auto"></select>
   <nav class="nav" id="nav">
     <a href="#roster">My players</a><a href="#find">Find players</a><a href="#social">Social studio</a>
   </nav>
 </div></header>
 
 <main id="app" class="wrap" style="padding-top:28px;padding-bottom:64px">
-  <p class="mut" id="loading">Loading FLB 2026-27 data…</p>
+  <p class="mut" id="loading">Loading data…</p>
 </main>
 
 <style>
@@ -203,10 +204,17 @@ tr.hid td{opacity:.4}
 
 <script>
 {
-const TEAM = {
+let TEAM = {
   "Sagesse":["#17432f","SAG"],"Central":["#3a96dc","CEN"],"N.S.A":["#262626","NSA"],"Antranik Beirut":["#a8102f","ANT"],
   "Homentmen":["#1272bd","HMT"],"Hoops Men Club":["#d9731a","HOO"],"Beirut":["#5a2a8a","BEI"],"Chabeb El Batroun":["#1f6fb5","BAT"],
   "Antonine":["#c8202a","ATN"],"Atlas":["#22304f","ATL"],"Riyadi":["#f2c200","RIY"]};
+const TEAM_FLB = TEAM;
+/* ---------- leagues: FLB is built in; others come from leagues.json (website) ---------- */
+const FLBMETA = {code:"flb",name:"Lebanon",full:"Lebanese Basketball League",short:"FLB",season:"2026-27",tag:"#FLB #LebaneseBasketball",tagAr:"#FLB",status:true,hist:true,impact_span:"",dir:""};
+let LEAGUES = [FLBMETA], LGD = {}, LDP = {}, CUR = "flb";
+const LGI = () => LEAGUES.find(x=>x.code===CUR)||FLBMETA;
+const lgOf = pid => { const i=String(pid||"").indexOf(":"); return i>0?String(pid).slice(0,i):"flb"; };
+const SPAN = () => LGI().impact_span||"the last two seasons", SPAN2 = () => LGI().impact_span||"last two seasons";
 const tc = t => (TEAM[t]||["#444"])[0], tcode = t => (TEAM[t]||[0,(t||"").slice(0,3).toUpperCase()])[1];
 const lightTeam = t => { const h=tc(t).slice(1); const [r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); return (r*299+g*587+b*114)/1000>150; };
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -225,6 +233,28 @@ let ST = {roster:[], notes:{}, links:{}, hide:{}, pick:{}, brand:{mode:"pioneers
 let H = {players:{}};
 let SCH = {games:[]};
 let IM = null;
+function useL(code){ const x=LGD[code]; if (!x) return false; CUR=code; D=x.D; G=x.G; P=x.P; BYP=x.BYP; POOL=x.POOL; AVGZ=x.AVGZ; LGS=x.LGS; IM=x.IM; H=x.H; SCH=x.SCH; TEAM=x.TEAM;
+  const sel=document.getElementById("lgsel"); if (sel && sel.value!==code) sel.value=code; return true; }
+function prepLeague(code,d,h,sch,teams){ const prev=CUR; const x={D:d,G:d.games,P:d.players,BYP:{},H:h||{players:{}},SCH:sch||{games:[]},IM:null,TEAM:teams||{}};
+  for (const l of d.lines) (x.BYP[l.p]=x.BYP[l.p]||[]).push(l);
+  for (const k in x.BYP) x.BYP[k].sort((a,b)=>x.G[a.g].date.localeCompare(x.G[b.g].date)||a.g-b.g);
+  LGD[code]=x; useL(code); buildPools(); x.POOL=POOL; x.AVGZ=AVGZ; x.LGS=LGS;
+  if (LGD[prev] && prev!==code) useL(prev);
+  if (window.__fixWith && window.__fixWith(d.alias||{})) save();
+  return x; }
+function refreshImpact(){ const c=document.getElementById("fitc"); if(c&&PS.pid&&P[PS.pid]) c.innerHTML=fitCard(PS.pid);
+  const m=document.getElementById("mrc"); if(m&&PS.pid&&P[PS.pid]){ m.outerHTML=reportCard(PS.pid); bindReport(PS.pid); } }
+function loadLeague(code){ if (LGD[code]) return Promise.resolve(LGD[code]); if (LDP[code]) return LDP[code];
+  const m=LEAGUES.find(x=>x.code===code); if (!m||code==="flb") return Promise.reject(new Error("League not available"));
+  const B=(window.PB_DATA_BASE||"")+m.dir;
+  return LDP[code]=(async()=>{ const r=await fetch(B+"data.json"); if (!r.ok) throw new Error(r.status);
+    const x=prepLeague(code, await r.json(), null, null, m.teams);
+    const ip=fetch(B+"impact.json").then(y=>y.ok?y.json():null).then(j=>{ if(j){ x.IM=j; if (CUR===code){ IM=j; refreshImpact(); } } }).catch(()=>{});
+    if (window.PB_PUBLIC) await ip;
+    return x; })().catch(e=>{ delete LDP[code]; throw e; }); }
+async function ensureLeague(code){ if (LGD[code]) return true;
+  app.innerHTML=`<p class="mut">Loading ${esc((LEAGUES.find(x=>x.code===code)||{}).full||"league")} data…</p>`;
+  try { await loadLeague(code); return true; } catch(e){ app.innerHTML=`<p class="mut">Could not load this league. Reload the page.</p>`; return false; } }
 const todayStr = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const fixtures = team => SCH.games.filter(f=>(f.home===team||f.away===team)&&f.date>=todayStr());
 const fxDate = f => new Date(f.date+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
@@ -312,7 +342,7 @@ const fold = t => String(t||"").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLower
 let pkN=0;
 function picker(host, ids, value, onPick, opt={}){
   const id="pk"+(++pkN), lab=pid=>P[pid]?fullName(P[pid]):"";
-  const meta=pid=>{ const p=P[pid]; const s=agg(BYP[pid]||[]); return `${tcode(p.teams.at(-1))} · ${p.st==="F"?"Foreign":p.st==="L"?"Local":"?"}${s.gp?" · "+f1(s.pg("pts"))+" ppg":""}`; };
+  const meta=pid=>{ const p=P[pid]; const s=agg(BYP[pid]||[]); return `${tcode(p.teams.at(-1))}${LGI().status?" · "+(p.st==="F"?"Foreign":p.st==="L"?"Local":"?"):""}${s.gp?" · "+f1(s.pg("pts"))+" ppg":""}`; };
   host.innerHTML=`<div class="pk"><input id="${id}" type="text" role="combobox" aria-expanded="false" aria-controls="${id}l" aria-autocomplete="list" autocomplete="off" placeholder="${esc(opt.ph||"Type a name or a team")}" value="${esc(lab(value))}" ${opt.label?`aria-label="${esc(opt.label)}"`:""}>
     ${opt.clear&&value?`<button class="x" type="button" aria-label="Clear">×</button>`:""}<ul id="${id}l" role="listbox" hidden></ul></div>`;
   const inp=host.querySelector("input"), ul=host.querySelector("ul"); let items=[], act=-1;
@@ -345,7 +375,9 @@ function route(){
   const h = location.hash.slice(1)||"roster";
   document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",false));
   const nav = h.startsWith("p-")?null:document.querySelector(`#nav a[href="#${h}"]`); if (nav) nav.setAttribute("aria-current","page");
-  if (h.startsWith("p-") && P[h.slice(2)]) return renderPlayer(h.slice(2));
+  if (h.startsWith("p-")){ const pid=h.slice(2), c=lgOf(pid);
+    if (!LGD[c]){ if (LEAGUES.some(x=>x.code===c)) ensureLeague(c).then(ok=>ok&&route()); else renderRoster(); return; }
+    useL(c); if (P[pid]) return renderPlayer(pid); }
   if (h==="find") return renderFind();
   if (h==="social") return renderSocial();
   if (window.HUB_VIEWS && HUB_VIEWS[h]) return HUB_VIEWS[h](app);
@@ -371,38 +403,57 @@ function card(pid){ const p=P[pid], ls=BYP[pid]||[], s=agg(ls), t=p.teams[p.team
    ${sparkSVG(ls)}
    ${(()=>{ const f=fixtures(t)[0]; return f?`<div class="sm" style="margin-bottom:4px"><b>Next:</b> ${esc(fxLine(f,t))}</div>`:""; })()}
    <div class="sm mut">${last?`Last: ${last.pts} pts, ${last.reb} reb, ${last.ast} ast ${last.h?"vs":"at"} ${esc(tcode(last.op))} (${last.w?"W":"L"} ${last.ts}-${last.os})`:"No minutes yet"}</div></div></a>`; }
-function stPill(st){ return st==="F"?`<span class="pill F">Foreign</span>`:st==="L"?`<span class="pill L">Local</span>`:`<span class="pill q">Status?</span>`; }
+function stPill(st){ if (!LGI().status) return ""; return st==="F"?`<span class="pill F">Foreign</span>`:st==="L"?`<span class="pill L">Local</span>`:`<span class="pill q">Status?</span>`; }
 
 function renderRoster(){
-  const r = ST.roster.filter(pid=>P[pid]);
-  const lastG = Math.max(...D.lines.map(l=>l.g));
-  let tp=0, tg=0, best=null;
-  for (const pid of r){ for (const l of BYP[pid]) if (!l.dnp){ tp+=l.pts; tg++; const g=gmsc(l); if (!best||g>best.g) best={g,l,pid}; } }
-  app.innerHTML = `<section class="hero"><div><p class="mut" style="margin:0 0 6px">FLB 2026-27 · ${G.length} games · updated ${esc(SCH.updated?SCH.updated.slice(0,10):G[lastG].date)}</p>
-   <h1>${r.length?`Your ${r.length} player${r.length>1?"s":""}, every game, every possession`:"Build your client list"}</h1></div>
-   <div class="kpis"><div class="kpi"><div class="num">${r.length}</div><div class="l">clients tracked</div></div>
+  const avail=c=>c==="flb"||LEAGUES.some(x=>x.code===c);
+  const need=[...new Set(ST.roster.map(lgOf))].filter(c=>avail(c)&&!LGD[c]);
+  if (need.length){ app.innerHTML=`<p class="mut">Loading your players…</p>`;
+    Promise.all(need.map(c=>loadLeague(c).catch(()=>null))).then(()=>{ if ((location.hash.slice(1)||"roster")==="roster") route(); }); return; }
+  const home=CUR; let tp=0, tg=0, best=null, n=0; const groups=[];
+  for (const m of LEAGUES){ if (!useL(m.code)) continue;
+    const r=ST.roster.filter(pid=>lgOf(pid)===m.code&&P[pid]); if (!r.length) continue; n+=r.length;
+    for (const pid of r){ for (const l of BYP[pid]) if (!l.dnp){ tp+=l.pts; tg++; const g=gmsc(l);
+      if (!best||g>best.g) best={g,pid,gi:l.g,txt:`<b>${esc(fullName(P[pid]))}</b>: ${l.pts} pts, ${l.reb} reb, ${l.ast} ast ${l.h?"vs":"at"} ${esc(l.op)} (${LEAGUES.length>1?esc(m.short)+" ":""}${esc(G[l.g].label)}, game score ${g.toFixed(1)})`}; } }
+    groups.push({m,html:r.map(card).join(""),games:G.length,upd:m.code==="flb"&&SCH.updated?SCH.updated.slice(0,10):G.at(-1)?.date}); }
+  let upHTML="";
+  if (useL("flb")){ const r=ST.roster.filter(pid=>lgOf(pid)==="flb"&&P[pid]);
+    const tms=new Set(r.map(pid=>P[pid].teams.at(-1))); const up=SCH.games.filter(f=>f.date>=todayStr()&&(tms.has(f.home)||tms.has(f.away))).slice(0,6);
+    if (up.length) upHTML=`<div class="card" style="margin-bottom:20px"><h3>Coming up for your players</h3><div class="scroll"><table><tbody>${up.map(f=>{ const who=r.filter(pid=>[f.home,f.away].includes(P[pid].teams.at(-1))).map(pid=>shortName(P[pid])).join(", ");
+       return `<tr><td><b>${esc(fxDate(f))}</b> · ${esc(f.time)}</td><td style="text-align:left">${esc(f.home)} vs ${esc(f.away)}</td><td class="mut" style="text-align:left">${esc(f.venue)}</td><td style="text-align:left">${esc(who)}</td></tr>`; }).join("")}</tbody></table></div><p class="note">Lebanese league, round ${up[0].round} onwards · tip-off times are Beirut time.</p></div>`; }
+  useL(LGD[home]?home:"flb");
+  const sub = groups.length ? groups.map(g=>`${g.m.short} ${g.m.season} · ${g.games} games`).join(" · ") : `${LGI().short} ${LGI().season} · ${G.length} games`;
+  const multi = groups.length>1;
+  app.innerHTML = `<section class="hero"><div><p class="mut" style="margin:0 0 6px">${esc(sub)} · updated ${esc((groups[0]&&groups[0].upd)||(SCH.updated?SCH.updated.slice(0,10):G.at(-1)?.date)||"")}</p>
+   <h1>${n?`Your ${n} player${n>1?"s":""}, every game, every possession`:"Build your client list"}</h1></div>
+   <div class="kpis"><div class="kpi"><div class="num">${n}</div><div class="l">clients tracked</div></div>
    <div class="kpi"><div class="num">${tg}</div><div class="l">games played</div></div><div class="kpi"><div class="num">${tp}</div><div class="l">points scored</div></div></div></section>
    ${best?`<div class="card" style="margin-bottom:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="pill" style="background:var(--acc);color:#fff;border-color:var(--acc)">Best performance</span>
-     <span><b>${esc(fullName(P[best.pid]))}</b>: ${best.l.pts} pts, ${best.l.reb} reb, ${best.l.ast} ast ${best.l.h?"vs":"at"} ${esc(best.l.op)} (${esc(G[best.l.g].label)}, game score ${best.g.toFixed(1)})</span>
-     <a class="btn" style="margin-left:auto;text-decoration:none;display:inline-flex;align-items:center" href="#social" data-tpl="result" data-pid="${esc(best.pid)}" data-g="${best.l.g}">Make the post</a></div>`:""}
-   ${(()=>{ const tms=new Set(r.map(pid=>P[pid].teams.at(-1))); const up=SCH.games.filter(f=>f.date>=todayStr()&&(tms.has(f.home)||tms.has(f.away))).slice(0,6);
-     return up.length?`<div class="card" style="margin-bottom:20px"><h3>Coming up for your players</h3><div class="scroll"><table><tbody>${up.map(f=>{ const who=r.filter(pid=>[f.home,f.away].includes(P[pid].teams.at(-1))).map(pid=>shortName(P[pid])).join(", ");
-       return `<tr><td><b>${esc(fxDate(f))}</b> · ${esc(f.time)}</td><td style="text-align:left">${esc(f.home)} vs ${esc(f.away)}</td><td class="mut" style="text-align:left">${esc(f.venue)}</td><td style="text-align:left">${esc(who)}</td></tr>`; }).join("")}</tbody></table></div><p class="note">Round ${up[0].round} onwards · tip-off times are Beirut time.</p></div>`:""; })()}
-   ${r.length?`<div class="pcards">${r.map(card).join("")}</div>`:
+     <span>${best.txt}</span>
+     <a class="btn" style="margin-left:auto;text-decoration:none;display:inline-flex;align-items:center" href="#social" data-tpl="result" data-pid="${esc(best.pid)}" data-g="${best.gi}">Make the post</a></div>`:""}
+   ${upHTML}
+   ${n?groups.map(g=>`${multi?`<h2 style="margin:22px 0 10px">${esc(g.m.full)} <span class="mut" style="font-weight:500;font-size:16px">${esc(g.m.season)}</span></h2>`:""}<div class="pcards">${g.html}</div>`).join(""):
    `<div class="empty"><h2>No players yet</h2><p class="mut">Add the players you represent. Each agent sees only their own list.</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn pri" style="text-decoration:none;display:inline-flex;align-items:center" href="#find">Find players</a><button class="btn" id="demo">Load a sample list</button></div></div>`}`;
-  $("#demo")?.addEventListener("click",()=>{ const top=POOL.A.slice().sort((a,b)=>b.s.gmsc-a.s.gmsc); ST.roster=[...top.filter(x=>x.st==="L").slice(0,4),...top.filter(x=>x.st==="F").slice(0,2)].map(x=>x.pid); save(); route(); });
+  $("#demo")?.addEventListener("click",()=>{ const top=POOL.A.slice().sort((a,b)=>b.s.gmsc-a.s.gmsc);
+    ST.roster=(LGI().status?[...top.filter(x=>x.st==="L").slice(0,4),...top.filter(x=>x.st==="F").slice(0,2)]:top.slice(0,6)).map(x=>x.pid); save(); route(); });
   app.querySelector("[data-tpl]")?.addEventListener("click",e=>{ const a=e.currentTarget; SO.pid=a.dataset.pid; SO.tpl="result"; SO.g=+a.dataset.g; });
 }
 
 /* ---------- find ---------- */
-let FQ = {q:"",team:"",st:"",sort:"gmsc"};
+let FQ = {q:"",team:"",st:"",sort:"gmsc",lg:"flb"};
+async function switchLeague(code){ if (code===CUR) return; if (!(await ensureLeague(code))) return; useL(code);
+  if (SO.pid && lgOf(SO.pid)!==code){ SO.pid=null; SO.g=null; SO.photo=null; SO.fxFor=null; }
+  try { localStorage.setItem("pb-hub-league",code); } catch(e){}
+  const h=location.hash.slice(1)||"roster"; if (h.startsWith("p-")&&lgOf(h.slice(2))!==code) location.hash="#find"; else route(); }
 function renderFind(){
   const teams = D.teams;
-  app.innerHTML = `<h1 style="margin-bottom:6px">Find players</h1><p class="mut" style="margin-top:0">Every player who has stepped on the floor this season. Add a player to your list with one tap.</p>
+  if (FQ.lg!==CUR){ FQ.team=""; FQ.st=""; FQ.lg=CUR; }
+  app.innerHTML = `<h1 style="margin-bottom:6px">Find players</h1><p class="mut" style="margin-top:0">Every player who has stepped on the floor in the ${esc(LGI().full)}, ${esc(LGI().season)}. Add a player to your list with one tap.</p>
+  ${LEAGUES.length>1?`<div class="seg" style="margin-top:12px" role="group" aria-label="League">${LEAGUES.map(m=>`<button data-lg="${m.code}" aria-pressed="${m.code===CUR}">${esc(m.name)}</button>`).join("")}</div>`:""}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0"><input id="fq" placeholder="Search a name" value="${esc(FQ.q)}" style="flex:1 1 220px" aria-label="Search a name">
    <select id="ft" aria-label="Team"><option value="">All teams</option>${teams.map(t=>`<option ${FQ.team===t?"selected":""}>${esc(t)}</option>`).join("")}</select>
-   <select id="fs" aria-label="Status"><option value="">Local and foreign</option><option value="L" ${FQ.st==="L"?"selected":""}>Locals</option><option value="F" ${FQ.st==="F"?"selected":""}>Foreigners</option></select>
+   ${LGI().status?`<select id="fs" aria-label="Status"><option value="">Local and foreign</option><option value="L" ${FQ.st==="L"?"selected":""}>Locals</option><option value="F" ${FQ.st==="F"?"selected":""}>Foreigners</option></select>`:""}
    <select id="fo" aria-label="Sort by">${[["gmsc","Game score"],["pts","Points"],["reb","Rebounds"],["ast","Assists"],["ts","True shooting"],["min","Minutes"],["pir","PIR"]].map(([k,n])=>`<option value="${k}" ${FQ.sort===k?"selected":""}>Sort: ${n}</option>`).join("")}</select></div>
   <div class="scroll"><table><thead><tr><th>Player</th><th>Team</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>TS%</th><th>GmSc</th><th></th></tr></thead><tbody id="fb"></tbody></table></div>`;
   const draw = () => {
@@ -419,7 +470,8 @@ function renderFind(){
   draw();
   $("#fq").addEventListener("input",e=>{FQ.q=e.target.value;draw();});
   $("#ft").addEventListener("change",e=>{FQ.team=e.target.value;draw();});
-  $("#fs").addEventListener("change",e=>{FQ.st=e.target.value;draw();});
+  $("#fs")?.addEventListener("change",e=>{FQ.st=e.target.value;draw();});
+  app.querySelectorAll("[data-lg]").forEach(b=>b.addEventListener("click",()=>switchLeague(b.dataset.lg)));
   $("#fo").addEventListener("change",e=>{FQ.sort=e.target.value;draw();});
   $("#fb").addEventListener("click",e=>{ const b=e.target.closest("[data-add]"); if(!b) return; toggleRoster(b.dataset.add); draw(); });
 }
@@ -543,7 +595,7 @@ function body(pid){
     <select id="tm" aria-label="Metric" style="min-height:36px;padding:4px 10px;font-size:14px">${[["pts","Points"],["gmsc","Game score"],["pir","PIR"],["reb","Rebounds"],["ast","Assists"],["ts","True shooting %"],["min","Minutes"],["pm","Plus-minus"]].map(([k,n])=>`<option value="${k}" ${PS.trend===k?"selected":""}>${n}</option>`).join("")}</select></div>
     <div class="fig" id="trend"><svg></svg></div><p class="note">Dashed line: his season average. Selected games in colour.</p></div>
    <div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Where he ranks in the league</h2>
-     <span class="seg">${[["A","All"],["L","Locals"],["F","Foreigners"]].map(([k,nm])=>`<button data-pool="${k}" aria-pressed="${PS.pool===k}">${nm}</button>`).join("")}</span></div>
+     ${LGI().status?`<span class="seg">${[["A","All"],["L","Locals"],["F","Foreigners"]].map(([k,nm])=>`<button data-pool="${k}" aria-pressed="${PS.pool===k}">${nm}</button>`).join("")}</span>`:""}</div>
      <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="sm mut">Compare with</span>
       <div id="cmp" style="flex:1 1 220px"></div></div>
      <div class="radar" id="radar"><svg role="img" aria-label="Percentile radar"></svg></div>
@@ -569,7 +621,7 @@ function body(pid){
 
   <div class="card lu" id="luc" style="margin-top:16px">${luCard(pid,ls)}</div>
 
-  <div class="card hist" style="margin-top:16px" id="histc">${histCard(pid,season)}</div>
+  ${LGI().hist?`<div class="card hist" style="margin-top:16px" id="histc">${histCard(pid,season)}</div>`:""}
 
   <div class="card" style="margin-top:16px" id="fitc">${fitCard(pid)}</div>
 
@@ -598,7 +650,7 @@ function body(pid){
   picker($("#cmp"), POOL[PS.pool].map(x=>x.pid).filter(x=>x!==pid), PS.cmp, v=>{ PS.cmp=v; body(pid); }, {clear:true, label:"Compare with", ph:"Search a player to compare", first:ST.roster.filter(x=>x!==pid)});
   bindLu(pid,ls); bindReport(pid);
   document.querySelectorAll("[data-rep]").forEach(b=>b.addEventListener("click",()=>{ PS.rep=+b.dataset.rep; PS.repOpen=true; $("#mrc").outerHTML=reportCard(pid); bindReport(pid); $("#mrc").scrollIntoView({behavior:"smooth",block:"start"}); }));
-  bindHist(pid,season);
+  if (LGI().hist) bindHist(pid,season);
   $("#nt").addEventListener("input",e=>{ ST.notes[pid]=e.target.value; save(); });
   $("#cpc").addEventListener("click",async()=>{ const txt=ls.map(l=>`${G[l.g].label} ${l.h?"vs":"@"} ${l.op}${G[l.g].yt?" "+G[l.g].yt:""}\n`+l.mo.slice().sort((a,b)=>a[0]-b[0]||b[1].localeCompare(a[1])).map(m=>`  Q${m[0]} ${m[1]}  ${m[2]}  ${m[3]}`).join("\n")).join("\n\n");
     try { await navigator.clipboard.writeText(`${fullName(p)} — clip list\n\n`+txt); toast("Clip list copied"); } catch(e){ toast("Copy blocked by the browser"); } });
@@ -628,14 +680,14 @@ function drawTrend(pid){
 }
 
 /* ---------- match reports ---------- */
-let LGS_GS=null;
-function leagueGS(){ if (!LGS_GS) LGS_GS=D.lines.filter(l=>!l.dnp&&l.sec>=600).map(gmsc).sort((a,b)=>a-b); return LGS_GS; }
+const LGS_GSC={};
+function leagueGS(){ if (LGS_GSC[CUR]) return LGS_GSC[CUR]; return LGS_GSC[CUR]=D.lines.filter(l=>!l.dnp&&l.sec>=600).map(gmsc).sort((a,b)=>a-b); }
 const gradeOf=q=>q>=.95?["A+","#15803d"]:q>=.85?["A","#16a34a"]:q>=.75?["A-","#22a35a"]:q>=.62?["B+","#65a30d"]:q>=.5?["B","#84a30d"]:q>=.38?["B-","#ca8a04"]:q>=.26?["C+","#d97706"]:q>=.15?["C","#ea580c"]:q>=.07?["C-","#dc2626"]:["D","#b91c1c"];
 const SUBW={layup:"layups",jumpshot:"jump shots",dunk:"dunks",tipinlayup:"tip-ins",alleyoopdunk:"alley-oops",floatingjumpshot:"floaters",drivinglayup:"drives to the rim",fadeaway:"fadeaways",pullupjumpshot:"pull-up jumpers",turnaroundjumpshot:"turnaround jumpers",stepbackjumpshot:"step-backs",reverselayup:"reverse layups",eurostep:"euro-steps",hookshot:"hook shots",tipindunk:"putback dunks",alleyoop:"alley-oops"};
-let LGB=null;
-function leagueBase(){ if (LGB) return LGB; let made=0,ast=0,fga=0,fgpts=0,pts=0,ftm=0,fbp=0;
+const LGBC={};
+function leagueBase(){ if (LGBC[CUR]) return LGBC[CUR]; let made=0,ast=0,fga=0,fgpts=0,pts=0,ftm=0,fbp=0;
   for (const l of D.lines){ if (l.dnp) continue; pts+=l.pts; ftm+=l.ftm; fbp+=l.fbp; fga+=l.fga; for (const x of l.sh){ if (x[2]){ made++; ast+=x[6]?1:0; fgpts+=x[3]?3:2; } } }
-  return LGB={astShare:ast/made, pps:fgpts/fga, ftShare:ftm/pts, fbShare:fbp/pts}; }
+  return LGBC[CUR]={astShare:ast/made, pps:fgpts/fga, ftShare:ftm/pts, fbShare:fbp/pts}; }
 const xval=x=>{ const z=AVGZ[zone(x[0],x[1],x[3])]||[0,1]; return z[0]/z[1]*(x[3]?3:2); };
 function scoringMix(ls){ let a=0,u=0,ft=0,fb=0,sc=0,to=0,made=0,am=0,fgpts=0,xp=0,fga=0;
   for (const l of ls){ ft+=l.ftm; fb+=l.fbp; sc+=l.scp; to+=l.pot; fga+=l.fga;
@@ -805,8 +857,8 @@ const DOC_CSS=`<style>.pg{width:794px;height:1123px;background:#fff;color:#14141
 .pg .imp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pg .imp>div{background:#f3f1ec;border-radius:8px;padding:7px 8px}.pg .imp .n{font-size:22px;font-weight:800}</style>`;
 function docBand(p){ const t=p.teams.at(-1), fg=lightTeam(t)?"#111":"#fff";
   return `<div class="band" style="background:${tc(t)};color:${fg}"><div><div class="f">${esc(p.first)}</div><h1>${esc(p.family)}</h1>
-    <div class="m">${esc(p.teams.join(" → "))} · #${esc(p.no)}${p.pos?" · "+esc(p.pos):""} · ${p.st==="F"?"Foreign":p.st==="L"?"Lebanese":"—"}</div></div>
-    <div style="text-align:right;font-size:13px;opacity:.9">Lebanese Basketball League<br><b style="font-size:16px">2026-27 season</b></div></div>`; }
+    <div class="m">${esc(p.teams.join(" → "))} · #${esc(p.no)}${p.pos?" · "+esc(p.pos):""}${LGI().status?" · "+(p.st==="F"?"Foreign":p.st==="L"?"Lebanese":"—"):""}</div></div>
+    <div style="text-align:right;font-size:13px;opacity:.9">${esc(LGI().full)}<br><b style="font-size:16px">${esc(LGI().season)} season</b></div></div>`; }
 function docFoot(txt){ return `<div class="ft"><span>${esc(txt)}</span><b style="font-family:'Barlow Condensed',sans-serif;font-size:15px;letter-spacing:.04em;color:#111">PIONEERS<span style="color:#0bb6b2">BASKET</span></b></div>`; }
 function dossierDoc(pid){
   const p=P[pid], ls=BYP[pid].filter(l=>!l.dnp), s=agg(ls), upd=G.at(-1).date, poolK=p.st==="L"?"L":p.st==="F"?"F":"A";
@@ -827,7 +879,7 @@ function dossierDoc(pid){
         <table><thead><tr><th>Zone</th><th>FG</th><th>FG%</th><th>League</th></tr></thead><tbody>${Object.keys(ZN).map(k=>{ const [m,a]=zs[k]||[0,0], g=AVGZ[k]||[0,1]; return `<tr><td>${ZN[k]}</td><td>${m}/${a}</td><td>${a?pc(m/a):"–"}</td><td>${pc(g[0]/g[1])}</td></tr>`; }).join("")}</tbody></table></div>
       <div><h2>League ranking</h2><p class="note">Percentile among ${POOL[poolK].length} ${poolK==="L"?"Lebanese players":poolK==="F"?"foreign players":"players"} with 2+ games and 10+ minutes.</p>
         ${ranks.map(([nm,q,val])=>`<div class="dbar"><span>${nm} <span style="color:#888">${esc(val)}</span></span><span class="dt"><em style="width:${Math.max(4,q*100)}%"></em></span><b>${Math.round(q*100)}</b></div>`).join("")}
-        ${v?`<h2>Impact, last two seasons</h2><div class="imp">${[["Offense",v[0]],["Defense",v[1]],["Total",v[0]+v[1]]].map(([l,x])=>`<div><div class="n" style="color:${x>=0?"#15803d":"#dc2626"}">${sgn(x)}</div><span style="font-size:11px;color:#666">${l} per 100 poss.</span></div>`).join("")}</div><p class="note" style="margin-top:4px">${v[17]} minutes in 2025-26 and 2026-27. PioneersBasket estimate from every lineup he played in, adjusted with his box score.</p>`:""}
+        ${v?`<h2>Impact, ${SPAN2()}</h2><div class="imp">${[["Offense",v[0]],["Defense",v[1]],["Total",v[0]+v[1]]].map(([l,x])=>`<div><div class="n" style="color:${x>=0?"#15803d":"#dc2626"}">${sgn(x)}</div><span style="font-size:11px;color:#666">${l} per 100 poss.</span></div>`).join("")}</div><p class="note" style="margin-top:4px">${v[17]} minutes ${LGI().impact_span?(LGI().impact_span==="this season"?"this season":"in "+LGI().impact_span):"in 2025-26 and 2026-27"}. PioneersBasket estimate from every lineup he played in, adjusted with his box score.</p>`:""}
         <h2>Advanced</h2><table><tbody>${[["Usage",pc(s.usg)],["Assist %",pc(s.astp)],["Turnover %",pc(s.tovp)],["Off. rebound %",pc(s.orbp)],["Def. rebound %",pc(s.drbp)],["PIR per game",f1(s.pir)],["Game score per game",f1(s.gmsc)]].map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join("")}</tbody></table></div></div></div>
     ${docFoot(`${fullName(p)} · player dossier · page 1 of 2 · prepared with PioneersBasket`)}</div>`;
   const page2=`<div class="pg"><div class="in" style="padding-top:26px">
@@ -841,7 +893,7 @@ function dossierDoc(pid){
       ${last.map(l=>{ const q=lg.filter(x=>x<=gmsc(l)).length/lg.length; return `<tr><td>${esc(G[l.g].label)} · ${esc(G[l.g].date.slice(5))}</td><td>${l.h?"vs":"@"} ${esc(tcode(l.op))}</td><td>${l.w?"W":"L"} ${l.ts}-${l.os}</td><td>${mmss(l.sec)}</td><td><b>${l.pts}</b></td><td>${l.reb}</td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.fgm}/${l.fga}</td><td>${l.m3}/${l.a3}</td><td>${l.ftm}/${l.fta}</td><td>${l.pm>0?"+":""}${l.pm}</td><td><b>${gradeOf(q)[0]}</b></td></tr>`; }).join("")}</tbody></table>
     <h2>Season by season</h2><table><thead><tr><th>Season</th><th>Team</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>FG%</th><th>3P%</th><th>FT%</th><th>TS%</th><th>PIR</th></tr></thead><tbody>
       ${hist.slice().reverse().map(r=>`<tr${r.cur?' style="font-weight:700"':""}><td>${esc(r.season)}</td><td>${esc(r.team)}</td><td>${r.gp}</td><td>${f1(r.mpg)}</td><td>${f1(r.ppg)}</td><td>${f1(r.rpg)}</td><td>${f1(r.apg)}</td><td>${pc(r.fg)}</td><td>${pc(r.p3)}</td><td>${pc(r.ft)}</td><td>${pc(r.ts)}</td><td>${f1(r.pir)}</td></tr>`).join("")}</tbody></table>
-    <p class="note" style="margin-top:6px">Per game, Lebanese first division, regular season and playoffs. Grades compare each game with every individual game of the season (A+ = top 5%).</p></div>
+    <p class="note" style="margin-top:6px">Per game, ${esc(LGI().full)} ${esc(LGI().season)}. Grades compare each game with every individual game of the season (A+ = top 5%).</p></div>
     ${docFoot(`${fullName(p)} · player dossier · page 2 of 2 · pioneersbasket.com`)}</div>`;
   return page1+page2;
 }
@@ -906,12 +958,13 @@ function openShare(pid){
 }
 function renderPublic(){
   const h=decodeURIComponent(location.hash.slice(1)); const m=h.match(/^(.*?)(?:--g(\d+))?$/); const pid=m&&m[1], g=m&&m[2]!=null?+m[2]:null;
+  { const c=lgOf(pid); if (!LGD[c] && LEAGUES.some(x=>x.code===c)){ ensureLeague(c).then(ok=>ok&&renderPublic()); return; } if (LGD[c]) useL(c); }
   document.querySelector(".top nav")?.remove(); document.getElementById("who")?.remove();
   const br=document.querySelector(".brand"); if (br){ br.href="/"; br.innerHTML="<span>Pioneers<b>Basket</b></span>"; }
   if (!pid||!P[pid]||!(BYP[pid]||[]).some(l=>!l.dnp)){ app.innerHTML=`<h1>Player not found</h1><p class="mut">Check the link you received.</p>`; return; }
   const p=P[pid], html=g!=null&&BYP[pid].some(l=>l.g===g&&!l.dnp)?reportDoc(pid,g):dossierDoc(pid);
   document.title=`${fullName(p)} · PioneersBasket`;
-  app.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px"><div><h1 style="font-size:32px">${esc(fullName(p))}</h1><p class="mut" style="margin:4px 0 0">${g!=null?"Match report":"Player dossier"} · Lebanese Basketball League 2026-27</p></div>
+  app.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px"><div><h1 style="font-size:32px">${esc(fullName(p))}</h1><p class="mut" style="margin:4px 0 0">${g!=null?"Match report":"Player dossier"} · ${esc(LGI().full)} ${esc(LGI().season)}</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${g!=null?`<a class="btn" href="#${esc(pid)}" style="text-decoration:none;display:inline-flex;align-items:center">Full dossier</a>`:""}<button class="btn pri" id="pdl">Download PDF</button></div></div>
     <div class="pubwrap" id="pw">${DOC_CSS}${html}</div>`;
   fitPages($("#pw"));
@@ -925,7 +978,7 @@ const ordn = n => n + (["th","st","nd","rd"][(n%100-20)%10]||["th","st","nd","rd
 function fitCard(pid){
   if (!IM) return `<h2>Best team fit</h2><p class="mut">Loading…</p>`;
   const v=IM.players[pid], p=P[pid], cur=p.teams.at(-1);
-  if (!v || v[17]<60) return `<h2>Best team fit</h2><p class="mut">Not enough minutes over the last two seasons to rate ${esc(shortName(p))} yet.</p>`;
+  if (!v || v[17]<60) return `<h2>Best team fit</h2><p class="mut">Not enough minutes over ${SPAN()} to rate ${esc(shortName(p))} yet.</p>`;
   const pool=Object.entries(IM.players).filter(([k,x])=>x[17]>=200).map(([k,x])=>x);
   const pct=(i,val)=>{ const a=pool.map(x=>typeof i==="function"?i(x):x[i]).filter(isFinite); return a.filter(z=>z<=val).length/a.length; };
   const val=(i,x=v)=>typeof i==="function"?i(x):x[i];
@@ -937,7 +990,7 @@ function fitCard(pid){
   const ast=x=>x[8]/Math.max(x[9],.5), eff=x=>x[4]*x[5];
   const D=[
     {k:"Shooting", s:(S(7)+S(6))/2, n:t=>(need("p3",1)(t)+need("m3g",1)(t))/2,
-      why:t=>`${t} make ${pc(TP[t].p3)} of their threes (${ord("p3",1,t)}). He shoots ${v[14]==null?"–":pc(v[14])} on ${v[16]} threes over the last two seasons.`},
+      why:t=>`${t} make ${pc(TP[t].p3)} of their threes (${ord("p3",1,t)}). He shoots ${v[14]==null?"–":pc(v[14])} on ${v[16]} threes over ${SPAN()}.`},
     {k:"Scoring", s:(S(0)+S(eff))/2, n:need("ortg",1),
       why:t=>`${t} score ${f1(TP[t].ortg)} points per 100 possessions (${ord("ortg",1,t)}). His offensive impact is ${sgn(v[0])} per 100.`},
     {k:"Playmaking", s:(S(8)+S(ast))/2, n:t=>(need("ast",1)(t)+need("tov",0)(t))/2,
@@ -960,7 +1013,7 @@ function fitCard(pid){
   const pO=pct(0,v[0]), pD=pct(1,v[1]), pT=pct(x=>x[0]+x[1],v[0]+v[1]);
   const strengths=D.slice().sort((a,b)=>b.s-a.s).filter(d=>d.s>=.6).slice(0,3).map(d=>d.k.toLowerCase());
   const small=v[17]<300;
-  return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0">Best team fit</h2><span class="sm mut">${esc(v[17])} minutes over the last two seasons${small?" · small sample":""}</span></div>
+  return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0">Best team fit</h2><span class="sm mut">${esc(v[17])} minutes over ${SPAN()}${small?" · small sample":""}</span></div>
    <div class="imp">${[["Offensive impact",v[0],pO],["Defensive impact",v[1],pD],["Total impact",v[0]+v[1],pT]].map(([l,x,q])=>`<div class="kpi"><div class="num" style="color:${x>=0?"var(--made)":"#dc2626"}">${sgn(x)}</div><div class="l">${l} per 100 poss · ${ordn(Math.round(q*100))} percentile</div></div>`).join("")}</div>
    <p class="sm" style="margin:12px 0 0">${strengths.length?`His strengths: <b>${esc(strengths.join(", "))}</b>. `:""}The teams below need those things most this season.</p>
    <div class="fit3">${others.slice(0,3).map(x=>{ const fg=lightTeam(x.t)?"#111":"#fff";
@@ -969,7 +1022,7 @@ function fitCard(pid){
        ${p.st==="F"?`<li class="mut">${TP[x.t].foreign} foreign players used this season.</li>`:""}</ul></div>`; }).join("")}</div>
    <details style="margin-top:12px"><summary>All teams</summary><div class="scroll"><table><thead><tr><th>Team</th><th>Fit</th><th>Record</th><th>Off rtg</th><th>Def rtg</th><th>3P%</th><th>Opp 3P%</th><th>Opp at rim</th><th>Biggest match</th></tr></thead><tbody>
      ${all.map(x=>`<tr${x.t===cur?' class="cur"':""}><td>${esc(x.t)}${x.t===cur?" (his team)":""}</td><td><b>${x.score}</b></td><td>${TP[x.t].w}-${TP[x.t].gp-TP[x.t].w}</td><td>${f1(TP[x.t].ortg)}</td><td>${f1(TP[x.t].drtg)}</td><td>${pc(TP[x.t].p3)}</td><td>${pc(TP[x.t].opp3)}</td><td>${pc(TP[x.t].rimfg)}</td><td style="text-align:left">${esc(x.parts[0].d.k)}</td></tr>`).join("")}</tbody></table></div></details>
-   <p class="note">Fit (0-100) weighs what he does best against where each team ranks this season. Impact = points per 100 possessions added on offense and saved on defense, from every lineup he played in over the last two seasons and his box score: PioneersBasket's own estimate in the spirit of LEBRON, not the official LEBRON.${mine?` His current team, ${esc(cur)}, scores ${mine.score}.`:""}</p>`;
+   <p class="note">Fit (0-100) weighs what he does best against where each team ranks this season. Impact = points per 100 possessions added on offense and saved on defense, from every lineup he played in over ${SPAN()} and his box score: PioneersBasket's own estimate in the spirit of LEBRON, not the official LEBRON.${mine?` His current team, ${esc(cur)}, scores ${mine.score}.`:""}</p>`;
 }
 
 /* ---------- lineups ---------- */
@@ -1049,7 +1102,7 @@ function histRows(pid,season){
     const t=bySeason[o.season]; if(!t){ bySeason[o.season]=o; continue; }
     for (const k of HK.slice(2)) t[k]+=o[k]; if (!t.team.split(" / ").includes(o.team)) t.team+=" / "+o.team; }
   const rows=Object.values(bySeason).sort((a,b)=>a.season.localeCompare(b.season));
-  const p=P[pid]; rows.push({season:"2026-27",team:p.teams.join(" / "),cur:1,gp:season.gp,sec:season.sec,pts:season.pts,reb:season.reb,ast:season.ast,stl:season.stl,blk:season.blk,tov:season.tov,
+  const p=P[pid]; rows.push({season:LGI().season,team:p.teams.join(" / "),cur:1,gp:season.gp,sec:season.sec,pts:season.pts,reb:season.reb,ast:season.ast,stl:season.stl,blk:season.blk,tov:season.tov,
     fgm:season.fgm,fga:season.fga,m3:season.m3,a3:season.a3,ftm:season.ftm,fta:season.fta,orb:season.orb,drb:season.drb,pf:season.pf,fd:season.fd,blkr:season.blkr});
   for (const r of rows){ r.hid=!r.cur&&(ST.hide[pid]||[]).includes(r.season); const g=r.gp||NaN;
     r.ppg=r.pts/g; r.rpg=r.reb/g; r.apg=r.ast/g; r.mpg=r.sec/60/g; r.ts=r.pts/(2*(r.fga+.44*r.fta)); r.p3=r.m3/r.a3; r.fg=r.fgm/r.fga; r.ft=r.ftm/r.fta;
@@ -1096,6 +1149,8 @@ function drawHist(pid,season){
 let SO = {pid:null, tpl:"gameday", style:"team", g:null, opp:"", date:"", time:"20:30", venue:"", photo:null};
 const TPL=[["gameday","Game day"],["result","Final result"],["next","Next game"],["season","Season card"],["high","Season high"],["clips","Highlight cover"],["career","Career path"]];
 function renderSocial(){
+  if (SO.pid && LGD[lgOf(SO.pid)]) useL(lgOf(SO.pid)); else if (SO.pid && lgOf(SO.pid)!==CUR) SO.pid=null;
+  if (SO.tpl==="career" && !LGI().hist) SO.tpl="season";
   const ids = ST.roster.filter(pid=>P[pid]&&BYP[pid]?.some(l=>!l.dnp)); const choices = ids.length?ids:Object.keys(BYP).filter(pid=>BYP[pid].some(l=>!l.dnp));
   if (!SO.pid || !P[SO.pid]) SO.pid = choices[0];
   if (!choices.includes(SO.pid)) choices.unshift(SO.pid);
@@ -1107,7 +1162,7 @@ function renderSocial(){
   <div class="studio" style="margin-top:16px"><div>
    <label>Player</label><div id="sp"></div>
    <p class="note">${ids.length?"Your players come first; type any name or team to find someone else.":"Type a name or a team. Add your players in Find players to see them first."}</p>
-   <label>Template</label><div class="tpls">${TPL.map(([k,n])=>`<button class="chip" data-t="${k}" aria-pressed="${SO.tpl===k}">${n}</button>`).join("")}</div>
+   <label>Template</label><div class="tpls">${TPL.filter(([k])=>k!=="career"||LGI().hist).map(([k,n])=>`<button class="chip" data-t="${k}" aria-pressed="${SO.tpl===k}">${n}</button>`).join("")}</div>
    <label>Style</label><span class="seg"><button data-s="team" aria-pressed="${SO.style==="team"}">Team colours</button><button data-s="cream" aria-pressed="${SO.style==="cream"}">Cream</button></span>
    <div id="opts"></div>
    <div id="pk2"></div>
@@ -1210,8 +1265,8 @@ async function drawPost(cv){
     if (cream){ x.fillStyle=fade; x.fillRect(bx-40,by+bh-110,W-bx+40,110); } x.restore(); }
   else if (SO.tpl!=="career" && !SO.photo) { x.save(); x.font='800 760px "Barlow Condensed"'; x.textAlign="right"; x.fillStyle=cream?col:ink; x.globalAlpha=cream?.16:.14; x.fillText(p.no||"",W+40,H*.72); x.restore(); }
   // header
-  if (cream && IMG.league.complete && IMG.league.naturalWidth) x.drawImage(IMG.league,56,48,110,110*IMG.league.naturalHeight/IMG.league.naturalWidth);
-  else { x.fillStyle=acc; x.font='800 40px "Barlow Condensed"'; x.textAlign="left"; x.fillText("FLB 2026-27",60,96); }
+  if (cream && CUR==="flb" && IMG.league.complete && IMG.league.naturalWidth) x.drawImage(IMG.league,56,48,110,110*IMG.league.naturalHeight/IMG.league.naturalWidth);
+  else { x.fillStyle=acc; x.font='800 40px "Barlow Condensed"'; x.textAlign="left"; x.fillText(`${LGI().short} ${LGI().season}`,60,96); }
   const s=seasonAgg(SO.pid), L=BYP[SO.pid].filter(l=>!l.dnp);
   const T=(t,px,y,f,c=ink,al="left")=>{ x.font=f; const m=f.match(/(\d+)px/); if(m&&al==="left"){ let fs=+m[1]; while(fs>20&&x.measureText(t).width>(y<H-370&&usePhoto?W*.57:W-50)-px){ fs-=4; x.font=f.replace(/\d+px/,fs+"px"); } } x.fillStyle=c; x.textAlign=al; x.fillText(t,px,y); };
   const nameBlock=(y)=>{ T((p.first||"").toUpperCase(),60,y,'600 54px "Barlow Condensed"',sub); let fs=150; x.font=`800 ${fs}px "Barlow Condensed"`; while(x.measureText(p.family.toUpperCase()).width>(usePhoto?W*.57-60:W-120)&&fs>56){fs-=6;x.font=`800 ${fs}px "Barlow Condensed"`;} T(p.family.toUpperCase(),56,y+fs*.92,x.font); return y+fs; };
@@ -1281,40 +1336,48 @@ function caption(lang){
   const p=P[SO.pid], team=p.teams.at(-1), L=BYP[SO.pid].filter(l=>!l.dnp), s=agg(BYP[SO.pid]), nm=fullName(p);
   const dt = SO.date? new Date(SO.date+"T12:00").toLocaleDateString(lang==="ar"?"ar-LB":"en-GB",{weekday:"long",day:"numeric",month:"long"}):"";
   if (SO.tpl==="result"||SO.tpl==="clips"){ const l=L.find(l=>l.g===SO.g)||L.at(-1);
-    return lang==="ar"? `${nm}: ${l.pts} نقطة، ${l.reb} متابعة و${l.ast} تمريرة حاسمة ${l.w?"بالفوز":"رغم الخسارة"} ${l.h?"على":"أمام"} ${l.op} (${l.ts}-${l.os}).\nالتسديد: ${l.fgm}/${l.fga}، الثلاثيات ${l.m3}/${l.a3}.\n#FLB #${tcode(team)}`
-      : `${l.pts} PTS · ${l.reb} REB · ${l.ast} AST ${l.w?"in the win":"in the loss"} ${l.h?"vs":"at"} ${l.op} (${l.ts}-${l.os}). ${l.fgm}/${l.fga} FG, ${l.m3}/${l.a3} from three.\n${nm} keeps building. #FLB #LebaneseBasketball #${tcode(team)}`; }
+    return lang==="ar"? `${nm}: ${l.pts} نقطة، ${l.reb} متابعة و${l.ast} تمريرة حاسمة ${l.w?"بالفوز":"رغم الخسارة"} ${l.h?"على":"أمام"} ${l.op} (${l.ts}-${l.os}).\nالتسديد: ${l.fgm}/${l.fga}، الثلاثيات ${l.m3}/${l.a3}.\n${LGI().tagAr} #${tcode(team)}`
+      : `${l.pts} PTS · ${l.reb} REB · ${l.ast} AST ${l.w?"in the win":"in the loss"} ${l.h?"vs":"at"} ${l.op} (${l.ts}-${l.os}). ${l.fgm}/${l.fga} FG, ${l.m3}/${l.a3} from three.\n${nm} keeps building. ${LGI().tag} #${tcode(team)}`; }
   if (SO.tpl==="gameday"||SO.tpl==="next"){
-    return lang==="ar"? `${SO.tpl==="gameday"?"يوم المباراة!":"المباراة الجاية:"} ${nm} و${team} بمواجهة ${SO.opp}${dt?" — "+dt:""}${SO.time?" الساعة "+SO.time:""}${SO.venue?"، "+SO.venue:""}.\nمعدّلاته هالموسم: ${f1(s.pg("pts"))} نقطة، ${f1(s.pg("reb"))} متابعة، ${f1(s.pg("ast"))} تمريرة.\n#FLB`
-      : `${SO.tpl==="gameday"?"Game day.":"Next up."} ${team} vs ${SO.opp}${dt?", "+dt:""}${SO.time?" at "+SO.time:""}${SO.venue?", "+SO.venue:""}.\n${nm} this season: ${f1(s.pg("pts"))} PPG, ${f1(s.pg("reb"))} RPG, ${f1(s.pg("ast"))} APG. #FLB #LebaneseBasketball`; }
+    return lang==="ar"? `${SO.tpl==="gameday"?"يوم المباراة!":"المباراة الجاية:"} ${nm} و${team} بمواجهة ${SO.opp}${dt?" — "+dt:""}${SO.time?" الساعة "+SO.time:""}${SO.venue?"، "+SO.venue:""}.\nمعدّلاته هالموسم: ${f1(s.pg("pts"))} نقطة، ${f1(s.pg("reb"))} متابعة، ${f1(s.pg("ast"))} تمريرة.\n${LGI().tagAr}`
+      : `${SO.tpl==="gameday"?"Game day.":"Next up."} ${team} vs ${SO.opp}${dt?", "+dt:""}${SO.time?" at "+SO.time:""}${SO.venue?", "+SO.venue:""}.\n${nm} this season: ${f1(s.pg("pts"))} PPG, ${f1(s.pg("reb"))} RPG, ${f1(s.pg("ast"))} APG. ${LGI().tag}`; }
   if (SO.tpl==="high"){ const b=L.slice().sort((a,c)=>c.pts-a.pts)[0];
-    return lang==="ar"? `أعلى رصيد لـ${nm} هالموسم: ${b.pts} نقطة ${b.h?"على":"أمام"} ${b.op}.\n#FLB` : `Season high: ${b.pts} points ${b.h?"vs":"at"} ${b.op} (${b.fgm}/${b.fga} FG). #FLB #LebaneseBasketball`; }
+    return lang==="ar"? `أعلى رصيد لـ${nm} هالموسم: ${b.pts} نقطة ${b.h?"على":"أمام"} ${b.op}.\n${LGI().tagAr}` : `Season high: ${b.pts} points ${b.h?"vs":"at"} ${b.op} (${b.fgm}/${b.fga} FG). ${LGI().tag}`; }
   if (SO.tpl==="career"){ const rows=histRows(SO.pid,s).filter(r=>!r.hid);
-    return lang==="ar"? `مسيرة ${nm} بالدوري اللبناني: ${rows.map(r=>`${r.season} ${f1(r.ppg)}`).join(" · ")} نقطة بالمباراة.\n#FLB`
-      : `${nm}, season by season in the Lebanese league (PPG): ${rows.map(r=>`${r.season} ${f1(r.ppg)}`).join(" · ")}. #FLB #LebaneseBasketball`; }
-  return lang==="ar"? `${nm} بعد ${s.gp} مباريات: ${f1(s.pg("pts"))} نقطة، ${f1(s.pg("reb"))} متابعة و${f1(s.pg("ast"))} تمريرة بالمعدّل.\n#FLB`
-    : `${nm} after ${s.gp} games: ${f1(s.pg("pts"))} PPG, ${f1(s.pg("reb"))} RPG, ${f1(s.pg("ast"))} APG, ${pc(s.ts)} true shooting. #FLB #LebaneseBasketball`;
+    return lang==="ar"? `مسيرة ${nm} بالدوري اللبناني: ${rows.map(r=>`${r.season} ${f1(r.ppg)}`).join(" · ")} نقطة بالمباراة.\n${LGI().tagAr}`
+      : `${nm}, season by season in the Lebanese league (PPG): ${rows.map(r=>`${r.season} ${f1(r.ppg)}`).join(" · ")}. ${LGI().tag}`; }
+  return lang==="ar"? `${nm} بعد ${s.gp} مباريات: ${f1(s.pg("pts"))} نقطة، ${f1(s.pg("reb"))} متابعة و${f1(s.pg("ast"))} تمريرة بالمعدّل.\n${LGI().tagAr}`
+    : `${nm} after ${s.gp} games: ${f1(s.pg("pts"))} PPG, ${f1(s.pg("reb"))} RPG, ${f1(s.pg("ast"))} APG, ${pc(s.ts)} true shooting. ${LGI().tag}`;
 }
 
 /* ---------- load ---------- */
 (async()=>{
   if (window.HUB_GATE) { try { await window.HUB_GATE; } catch(e) { return; } }
+  let flbIM=null;
   try {
     const emb=document.getElementById("emb-data");
-    if (emb){ D=JSON.parse(emb.textContent); try { H=JSON.parse(document.getElementById("emb-hist").textContent); } catch(e) {} try { SCH=JSON.parse(document.getElementById("emb-sched").textContent); } catch(e) {} try { IM=JSON.parse(document.getElementById("emb-impact").textContent); } catch(e) {} }
+    if (emb){ D=JSON.parse(emb.textContent); try { H=JSON.parse(document.getElementById("emb-hist").textContent); } catch(e) {} try { SCH=JSON.parse(document.getElementById("emb-sched").textContent); } catch(e) {} try { flbIM=JSON.parse(document.getElementById("emb-impact").textContent); } catch(e) {} }
     else { const B=window.PB_DATA_BASE||"";
-      const [r, rh, rs] = await Promise.all([fetch(B+"data.json"), fetch(B+"history.json").catch(()=>null), fetch(B+"schedule.json").catch(()=>null)]); if (!r.ok) throw new Error(r.status);
-      const impP=fetch(B+"impact.json").then(x=>x.ok?x.json():null).then(j=>{ if(j){ IM=j; const c=document.getElementById("fitc"); if(c&&PS.pid) c.innerHTML=fitCard(PS.pid);
-        const m=document.getElementById("mrc"); if(m&&PS.pid){ m.outerHTML=reportCard(PS.pid); bindReport(PS.pid); } } }).catch(()=>{});
+      const [r, rh, rs, rl] = await Promise.all([fetch(B+"data.json"), fetch(B+"history.json").catch(()=>null), fetch(B+"schedule.json").catch(()=>null), fetch(B+"leagues.json").catch(()=>null)]); if (!r.ok) throw new Error(r.status);
+      const impP=fetch(B+"impact.json").then(x=>x.ok?x.json():null).then(j=>{ if(j){ flbIM=j; if (LGD.flb){ LGD.flb.IM=j; if (CUR==="flb"){ IM=j; refreshImpact(); } } } }).catch(()=>{});
       if (window.PB_PUBLIC) await impP;
+      try { if (rl && rl.ok){ const j=await rl.json(); LEAGUES=[FLBMETA, ...(j.leagues||[]).map(m=>Object.assign({hist:false},m))]; } } catch(e) {}
       D = await r.json(); try { if (rh && rh.ok) H = await rh.json(); } catch(e) {} try { if (rs && rs.ok) SCH = await rs.json(); } catch(e) {} }
   } catch(e){ $("#loading").textContent = "Could not load the season data. Reload the page."; return; }
-  G=D.games; P=D.players;
-  const AL=D.alias||{}; const fixIds=a=>[...new Set((a||[]).map(x=>AL[x]||x))];
-  window.__fixRoster=()=>{ ST.roster=fixIds(ST.roster); for (const k of ["notes","links","hide"]) for (const old in (ST[k]||{})) if (AL[old]&&!ST[k][AL[old]]){ ST[k][AL[old]]=ST[k][old]; delete ST[k][old]; } };
-  window.__fixRoster();
-  for (const l of D.lines) (BYP[l.p]=BYP[l.p]||[]).push(l);
-  for (const k in BYP) BYP[k].sort((a,b)=>G[a.g].date.localeCompare(G[b.g].date)||a.g-b.g);
-  buildPools(); if (window.HUB_BACKEND) { await connect(); } else { route(); connect(); }
+  window.__fixWith=AL=>{ let ch=false; const fx=x=>{ const y=AL[x]; if (y&&y!==x){ ch=true; return y; } return x; };
+    ST.roster=[...new Set((ST.roster||[]).map(fx))];
+    for (const k of ["notes","links","hide"]) for (const old in (ST[k]||{})) if (AL[old]&&!ST[k][AL[old]]){ ST[k][AL[old]]=ST[k][old]; delete ST[k][old]; ch=true; }
+    return ch && !!window.__ready; };
+  window.__fixRoster=()=>{ for (const c in LGD) window.__fixWith(LGD[c].D.alias||{}); };
+  prepLeague("flb", D, H, SCH, TEAM_FLB);
+  if (flbIM){ LGD.flb.IM=flbIM; IM=flbIM; }
+  const sel=document.getElementById("lgsel");
+  if (sel && LEAGUES.length>1 && !window.PB_PUBLIC){ sel.innerHTML=LEAGUES.map(m=>`<option value="${m.code}">${esc(m.name)} · ${esc(m.short)}</option>`).join(""); sel.hidden=false;
+    sel.addEventListener("change",()=>switchLeague(sel.value)); }
+  let pref=null; try { pref=localStorage.getItem("pb-hub-league"); } catch(e) {}
+  if (pref && pref!=="flb" && LEAGUES.some(m=>m.code===pref) && !window.PB_PUBLIC){ try { await loadLeague(pref); useL(pref); } catch(e) {} }
+  if (window.HUB_BACKEND) { await connect(); } else { route(); connect(); }
+  window.__ready=true;
 })();
 }
 </script>

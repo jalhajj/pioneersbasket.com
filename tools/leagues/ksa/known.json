@@ -1,0 +1,542 @@
+{
+"2705361": {
+"date": "2025-10-10",
+"home": "ALSALAM",
+"away": "OHOD",
+"done": true
+},
+"2705362": {
+"date": "2025-12-26",
+"home": "ALNASSR",
+"away": "ALFATEH",
+"done": true
+},
+"2705368": {
+"date": "2026-01-17",
+"home": "ALAHLI",
+"away": "ALNASSR",
+"done": true
+},
+"2705358": {
+"date": "2025-10-10",
+"home": "ALITTEHAD",
+"away": "MUDHAR",
+"done": true
+},
+"2705386": {
+"date": "2025-11-03",
+"home": "ALSALAM",
+"away": "MUDHAR",
+"done": true
+},
+"2705371": {
+"date": "2025-11-09",
+"home": "ALKHEWAILDIA",
+"away": "ALULA",
+"done": false
+},
+"2705360": {
+"date": "2025-10-10",
+"home": "ALKHALEEJ",
+"away": "ALULA",
+"done": true
+},
+"2705363": {
+"date": "2025-10-03",
+"home": "ALKHEWAILDIA",
+"away": "ALITTEHAD",
+"done": true
+},
+"2705359": {
+"date": "2025-10-10",
+"home": "ALAHLI",
+"away": "ALKHEWAILDIA",
+"done": true
+},
+"2705377": {
+"date": "2026-01-05",
+"home": "ALSALAM",
+"away": "ALKHEWAILDIA",
+"done": true
+},
+"2705388": {
+"date": "2025-10-24",
+"home": "OHOD",
+"away": "ALAHLI",
+"done": true
+},
+"2705366": {
+"date": "2025-12-19",
+"home": "ALULA",
+"away": "ALSALAM",
+"done": true
+},
+"2705367": {
+"date": "2025-12-19",
+"home": "OHOD",
+"away": "ALNASSR",
+"done": true
+},
+"2705378": {
+"date": "2026-01-02",
+"home": "MUDHAR",
+"away": "ALNASSR",
+"done": true
+},
+"2705379": {
+"date": "2026-01-02",
+"home": "ALKHALEEJ",
+"away": "ALAHLI",
+"done": true
+},
+"2705364": {
+"date": "2025-12-19",
+"home": "MUDHAR",
+"away": "ALAHLI",
+"done": true
+},
+"2705370": {
+"date": "2025-10-31",
+"home": "OHOD",
+"away": "MUDHAR",
+"done": true
+},
+"2705395": {
+"date": "2026-01-30",
+"home": "ALNASSR",
+"away": "ALULA",
+"done": true
+},
+"2705365": {
+"date": "2025-10-03",
+"home": "ALFATEH",
+"away": "ALKHALEEJ",
+"done": true
+},
+"2705394": {
+"date": "2025-12-05",
+"home": "OHOD",
+"away": "ALFATEH",
+"done": true
+},
+"2705369": {
+"date": "2026-01-16",
+"home": "ALITTEHAD",
+"away": "ALFATEH",
+"done": true
+},
+"2705397": {
+"date": "2026-01-30",
+"home": "ALKHEWAILDIA",
+"away": "MUDHAR",
+"done": true
+},
+"2705372": {
+"date": "2025-10-31",
+"home": "ALKHALEEJ",
+"away": "ALSALAM",
+"done": true
+},
+"2705373": {
+"date": "2025-10-06",
+"home": "ALFATEH",
+"away": "ALAHLI",
+"done": true
+},
+"2705389": {
+"date": "2025-10-24",
+"home": "ALULA",
+"away": "ALITTEHAD",
+"done": true
+},
+"2705375": {
+"date": "2025-10-06",
+"home": "ALULA",
+"away": "OHOD",
+"done": true
+},
+"2705380": {
+"date": "2025-12-29",
+"home": "ALFATEH",
+"away": "ALULA",
+"done": true
+},
+"2705374": {
+"date": "2025-10-06",
+"home": "ALNASSR",
+"away": "ALITTEHAD",
+"done": true
+},
+"2705382": {
+"date": "2025-10-17",
+"home": "OHOD",
+"away": "ALKHEWAILDIA",
+"done": true
+},
+"2705396": {
+"date": "2025-12-05",
+"home": "ALKHALEEJ",
+"away": "ALITTEHAD",
+"done": true
+},
+"2705391": {
+"date": "2025-10-24",
+"home": "ALSALAM",
+"away": "ALNASSR",
+"done": true
+},
+"2705376": {
+"date": "2025-10-06",
+"home": "MUDHAR",
+"away": "ALKHALEEJ",
+"done": false
+},
+"2705384": {
+"date": "2026-01-25",
+"home": "ALAHLI",
+"away": "ALULA",
+"done": true
+},
+"2705385": {
+"date": "2025-11-03",
+"home": "ALKHEWAILDIA",
+"away": "ALFATEH",
+"done": true
+},
+"2705381": {
+"date": "2025-10-17",
+"home": "ALITTEHAD",
+"away": "ALSALAM",
+"done": true
+},
+"2705383": {
+"date": "2025-11-03",
+"home": "ALITTEHAD",
+"away": "OHOD",
+"done": true
+},
+"2705390": {
+"date": "2025-10-24",
+"home": "ALFATEH",
+"away": "MUDHAR",
+"done": true
+},
+"2705404": {
+"date": "2025-12-26",
+"home": "ALKHEWAILDIA",
+"away": "ALAHLI",
+"done": true
+},
+"2705387": {
+"date": "2026-01-23",
+"home": "ALNASSR",
+"away": "ALKHALEEJ",
+"done": true
+},
+"2705392": {
+"date": "2026-01-09",
+"home": "ALKHALEEJ",
+"away": "ALKHEWAILDIA",
+"done": true
+},
+"2705393": {
+"date": "2025-12-05",
+"home": "ALAHLI",
+"away": "ALSALAM",
+"done": true
+},
+"2705402": {
+"date": "2025-12-12",
+"home": "ALFATEH",
+"away": "ALSALAM",
+"done": true
+},
+"2705406": {
+"date": "2025-12-26",
+"home": "OHOD",
+"away": "ALSALAM",
+"done": true
+},
+"2705400": {
+"date": "2025-12-12",
+"home": "MUDHAR",
+"away": "ALULA",
+"done": true
+},
+"2705407": {
+"date": "2025-10-10",
+"home": "ALFATEH",
+"away": "ALNASSR",
+"done": true
+},
+"2705419": {
+"date": "2025-12-22",
+"home": "ALITTEHAD",
+"away": "ALNASSR",
+"done": true
+},
+"2705416": {
+"date": "2026-01-16",
+"home": "ALULA",
+"away": "ALKHEWAILDIA",
+"done": true
+},
+"2705415": {
+"date": "2026-01-16",
+"home": "MUDHAR",
+"away": "OHOD",
+"done": true
+},
+"2705403": {
+"date": "2025-12-26",
+"home": "MUDHAR",
+"away": "ALITTEHAD",
+"done": true
+},
+"2705401": {
+"date": "2026-02-06",
+"home": "ALKHEWAILDIA",
+"away": "ALNASSR",
+"done": true
+},
+"2705414": {
+"date": "2025-10-31",
+"home": "ALFATEH",
+"away": "ALITTEHAD",
+"done": true
+},
+"2705399": {
+"date": "2025-12-12",
+"home": "ALKHALEEJ",
+"away": "OHOD",
+"done": true
+},
+"2705423": {
+"date": "2025-10-17",
+"home": "ALNASSR",
+"away": "MUDHAR",
+"done": true
+},
+"2705398": {
+"date": "2025-12-29",
+"home": "ALITTEHAD",
+"away": "ALAHLI",
+"done": true
+},
+"2705410": {
+"date": "2025-12-19",
+"home": "ALKHALEEJ",
+"away": "ALFATEH",
+"done": true
+},
+"2705409": {
+"date": "2025-10-03",
+"home": "ALAHLI",
+"away": "MUDHAR",
+"done": true
+},
+"2705421": {
+"date": "2025-12-22",
+"home": "ALKHALEEJ",
+"away": "MUDHAR",
+"done": true
+},
+"2705420": {
+"date": "2025-12-22",
+"home": "OHOD",
+"away": "ALULA",
+"done": true
+},
+"2705418": {
+"date": "2025-12-22",
+"home": "ALAHLI",
+"away": "ALFATEH",
+"done": true
+},
+"2705424": {
+"date": "2025-10-17",
+"home": "ALAHLI",
+"away": "ALKHALEEJ",
+"done": true
+},
+"2705408": {
+"date": "2025-12-19",
+"home": "ALITTEHAD",
+"away": "ALKHEWAILDIA",
+"done": true
+},
+"2705405": {
+"date": "2025-12-26",
+"home": "ALULA",
+"away": "ALKHALEEJ",
+"done": true
+},
+"2705411": {
+"date": "2025-10-03",
+"home": "ALSALAM",
+"away": "ALULA",
+"done": true
+},
+"2705428": {
+"date": "2026-01-23",
+"home": "OHOD",
+"away": "ALITTEHAD",
+"done": true
+},
+"2705425": {
+"date": "2025-10-17",
+"home": "ALULA",
+"away": "ALFATEH",
+"done": true
+},
+"2705413": {
+"date": "2025-10-31",
+"home": "ALNASSR",
+"away": "ALAHLI",
+"done": true
+},
+"2705412": {
+"date": "2025-10-03",
+"home": "ALNASSR",
+"away": "OHOD",
+"done": true
+},
+"2705417": {
+"date": "2026-01-16",
+"home": "ALSALAM",
+"away": "ALKHALEEJ",
+"done": true
+},
+"2705427": {
+"date": "2026-01-26",
+"home": "ALSALAM",
+"away": "ALITTEHAD",
+"done": true
+},
+"2705422": {
+"date": "2025-10-06",
+"home": "ALKHEWAILDIA",
+"away": "ALSALAM",
+"done": true
+},
+"2705426": {
+"date": "2026-01-02",
+"home": "ALKHEWAILDIA",
+"away": "OHOD",
+"done": true
+},
+"2705429": {
+"date": "2025-11-03",
+"home": "ALULA",
+"away": "ALAHLI",
+"done": true
+},
+"2705454": {
+"date": "2025-10-24",
+"home": "ALKHEWAILDIA",
+"away": "ALKHALEEJ",
+"done": true
+},
+"2705449": {
+"date": "2026-01-09",
+"home": "ALITTEHAD",
+"away": "ALULA",
+"done": true
+},
+"2705444": {
+"date": "2026-01-23",
+"home": "ALFATEH",
+"away": "ALKHEWAILDIA",
+"done": true
+},
+"2705446": {
+"date": "2026-01-23",
+"home": "MUDHAR",
+"away": "ALSALAM",
+"done": true
+},
+"2705445": {
+"date": "2025-11-03",
+"home": "ALKHALEEJ",
+"away": "ALNASSR",
+"done": true
+},
+"2705447": {
+"date": "2026-01-09",
+"home": "ALAHLI",
+"away": "OHOD",
+"done": true
+},
+"2705462": {
+"date": "2025-12-12",
+"home": "ALNASSR",
+"away": "ALKHEWAILDIA",
+"done": true
+},
+"2705455": {
+"date": "2026-01-30",
+"home": "ALITTEHAD",
+"away": "ALKHALEEJ",
+"done": true
+},
+"2705448": {
+"date": "2026-01-09",
+"home": "ALNASSR",
+"away": "ALSALAM",
+"done": true
+},
+"2705460": {
+"date": "2026-02-06",
+"home": "OHOD",
+"away": "ALKHALEEJ",
+"done": true
+},
+"2705450": {
+"date": "2026-01-30",
+"home": "ALSALAM",
+"away": "ALAHLI",
+"done": true
+},
+"2705461": {
+"date": "2026-02-06",
+"home": "ALULA",
+"away": "MUDHAR",
+"done": true
+},
+"2705452": {
+"date": "2025-12-05",
+"home": "MUDHAR",
+"away": "ALKHEWAILDIA",
+"done": true
+},
+"2705456": {
+"date": "2026-01-30",
+"home": "ALFATEH",
+"away": "OHOD",
+"done": true
+},
+"2705451": {
+"date": "2026-01-09",
+"home": "MUDHAR",
+"away": "ALFATEH",
+"done": true
+},
+"2705463": {
+"date": "2026-02-06",
+"home": "ALSALAM",
+"away": "ALFATEH",
+"done": true
+},
+"2705459": {
+"date": "2026-02-06",
+"home": "ALAHLI",
+"away": "ALITTEHAD",
+"done": true
+},
+"2705453": {
+"date": "2025-12-05",
+"home": "ALULA",
+"away": "ALNASSR",
+"done": true
+}
+}

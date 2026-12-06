@@ -1,0 +1,73 @@
+{
+ "order": 4,
+ "code": "ksa",
+ "name": "Saudi Arabia",
+ "full": "Saudi Basketball League",
+ "short": "SBL",
+ "season": "2025-26",
+ "tag": "#SBL #SaudiBasketball",
+ "tagAr": "#الدوري_السعودي",
+ "genius_prefix": "SBL",
+ "comps": [
+  "42165"
+ ],
+ "prefix": "ksa:",
+ "intl": true,
+ "status": false,
+ "impact_label": "lebron-style RAPM with box prior, 2025-26",
+ "impact_span": "2025-26",
+ "teams": {
+  "ALAHLI": "Al Ahli",
+  "ALKHEWAILDIA": "Al Khwaildiya",
+  "ALFATEH": "Al Fateh",
+  "ALITTEHAD": "Al Ittihad",
+  "ALKHALEEJ": "Al Khaleej",
+  "MUDHAR": "Mudhar",
+  "ALNASSR": "Al Nassr",
+  "OHOD": "Ohod",
+  "ALSALAM": "Al Salam",
+  "ALULA": "Al Ula"
+ },
+ "team_meta": {
+  "Al Ahli": [
+   "#1f7a3d",
+   "AHL"
+  ],
+  "Al Khwaildiya": [
+   "#6b2c91",
+   "KWD"
+  ],
+  "Al Fateh": [
+   "#1d4fa0",
+   "FTH"
+  ],
+  "Al Ittihad": [
+   "#d4a017",
+   "ITD"
+  ],
+  "Al Khaleej": [
+   "#e0661a",
+   "KLJ"
+  ],
+  "Mudhar": [
+   "#b3202a",
+   "MDR"
+  ],
+  "Al Nassr": [
+   "#f2c200",
+   "NSR"
+  ],
+  "Ohod": [
+   "#c8102e",
+   "OHD"
+  ],
+  "Al Salam": [
+   "#0f8fbf",
+   "SLM"
+  ],
+  "Al Ula": [
+   "#8a6d3b",
+   "ULA"
+  ]
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "order": 3,
+ "code": "qat",
+ "name": "Qatar",
+ "full": "Qatari Basketball League",
+ "short": "QBL",
+ "season": "2026-27",
+ "tag": "#QBL #QatarBasketball",
+ "tagAr": "#الدوري_القطري",
+ "genius_prefix": "QBL",
+ "comps": [
+  "49726"
+ ],
+ "prefix": "qat:",
+ "intl": true,
+ "status": false,
+ "impact_label": "lebron-style RAPM with box prior, 2026-27",
+ "impact_span": "this season",
+ "teams": {},
+ "team_meta": {
+  "Al Ahli": [
+   "#1f7a3d",
+   "AHL"
+  ],
+  "Al Arabi": [
+   "#c8102e",
+   "ARA"
+  ],
+  "Al Gharafa": [
+   "#1d4fa0",
+   "GHA"
+  ],
+  "Al Khor": [
+   "#d4a017",
+   "KHO"
+  ],
+  "Qatar Club": [
+   "#e0661a",
+   "QSC"
+  ],
+  "Al Rayyan": [
+   "#b0141c",
+   "RAY"
+  ],
+  "Al Sadd": [
+   "#222222",
+   "SAD"
+  ],
+  "Al Shamal": [
+   "#0b6fb8",
+   "SHA"
+  ],
+  "Al Wakrah": [
+   "#2e86c1",
+   "WAK"
+  ]
+ }
+}

@@ -1,4 +1,4 @@
-name: Nightly FLB data
+name: Nightly Agent Hub data
 # Every night: read the 2026-27 games and schedule from LeBasket (fallback: Genius scan),
 # rebuild the Agent Hub data and the home page numbers, and publish them.
 on:
@@ -24,6 +24,9 @@ jobs:
           python tools/update.py --work work --known tools/known_games.json --status tools/player_status.json --build tools/build_data.py --out build_site
           cp work/known_games.json tools/known_games.json
           cp work/report.json tools/last_report.json
+          # other leagues (Greece, Qatar, Saudi...): never blocks the FLB update
+          python tools/update_leagues.py --tools tools --work work/leagues --out build_site || echo "Other leagues: update failed, keeping yesterday's files"
+          cp work/leagues/leagues_report.json tools/last_leagues_report.json 2>/dev/null || true
           python tools/make_web.py build_site .
       - name: Publish
         run: |
