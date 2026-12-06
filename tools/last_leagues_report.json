@@ -2,18 +2,18 @@
  "leagues": {
   "gre": {
    "scanned": "2965800-2966600",
-   "games": 59,
    "new_games": [],
-   "build": "games 59 players 216 lines 1395 bytes 1698090",
+   "games": 60,
+   "build": "games 60 players 217 lines 1419 bytes 1729322",
    "merged_spellings": [
     "AEK #2: Greg Brown III = Gregory James Brown III"
    ],
-   "impact": "players rated 209 rows 3489 league pts/100 107.6"
+   "impact": "players rated 211 rows 3542 league pts/100 107.6"
   },
   "qat": {
    "scanned": "2965800-2966600",
-   "games": 31,
    "new_games": [],
+   "games": 31,
    "build": "games 31 players 125 lines 670 bytes 733675",
    "merged_spellings": [
     "Al Sadd #5: Elhadj Seydou = Ndoye Elhadj Seydou",
@@ -60,8 +60,8 @@
   },
   "ksa": {
    "scanned": "2965800-2966600",
-   "games": 88,
    "new_games": [],
+   "games": 88,
    "build": "games 88 players 161 lines 2012 bytes 2152786",
    "merged_spellings": [
     "Al Khaleej #10: Fawaz Ekhwan = Fawaz Ikhwan",
@@ -70,6 +70,18 @@
     "Al Khaleej #2: Abdallah Alhashim = Abdullah Alhashem"
    ],
    "impact": "players rated 156 rows 3451 league pts/100 99.7"
+  },
+  "nbl": {
+   "skipped": [
+    "Perth Wildcats v Tasmania JackJumpers men 12-11-2026: no play-by-play",
+    "Cairns Taipans v Sydney Kings men 13-11-2026: no play-by-play"
+   ],
+   "games": 81,
+   "build": "games 81 players 162 lines 1954 bytes 2333978",
+   "merged_spellings": [
+    ""
+   ],
+   "impact": "players rated 150 rows 5134 league pts/100 117.1"
   }
  },
  "frontier": 2964600
