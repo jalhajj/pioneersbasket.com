@@ -1,0 +1,76 @@
+{
+ "leagues": {
+  "gre": {
+   "scanned": "2965800-2966600",
+   "games": 59,
+   "new_games": [],
+   "build": "games 59 players 216 lines 1395 bytes 1698090",
+   "merged_spellings": [
+    "AEK #2: Greg Brown III = Gregory James Brown III"
+   ],
+   "impact": "players rated 209 rows 3489 league pts/100 107.6"
+  },
+  "qat": {
+   "scanned": "2965800-2966600",
+   "games": 31,
+   "new_games": [],
+   "build": "games 31 players 125 lines 670 bytes 733675",
+   "merged_spellings": [
+    "Al Sadd #5: Elhadj Seydou = Ndoye Elhadj Seydou",
+    "Al Sadd #7: Faisal Abuissa = Faisal Nabil Abuissa",
+    "Al Sadd #12: Tameem Abuissa = Tameem Ashraf Abuissa",
+    "Al Sadd #14: Mohammed Abbasher = Mohammed H Z Abbasher",
+    "Al Sadd #24: Owen Amah = Owen Ikenna Amah",
+    "Qatar Club #7: Mohammed Yousef Mohammed = Mohd Yousuf Mohmmed",
+    "Qatar Club #9: Kolako Amadou Konate = Kolako Konate",
+    "Al Ahli #5: Mashal Abdullah = Mashal Dawood Abdullah",
+    "Al Ahli #11: Youssef A Y Yagoub = Youssef Yagoub",
+    "Al Ahli #20: Sultan Al-Muftah = Sultan Ibrahim Al-Muftah",
+    "Al Gharafa #0: Azam Mohamed Yakan = Azam Yakan",
+    "Al Gharafa #2: Gueye Momar Talla = Gueye Talla",
+    "Al Gharafa #7: Chijindu Ayomijun Omah = Chijindu Omah",
+    "Al Gharafa #8: Abdulaziz Elmi = Abdulaziz Khader Ahmed Elmi",
+    "Al Gharafa #15: Ziad Elgohary = Ziyad Tamer Elgohary",
+    "Al Gharafa #22: Nabil Moustapha Ngom = Nabil Ngom",
+    "Al Gharafa #24: Abduallah Shaher Matalkeh = Abdullah Matalkeh",
+    "Al Wakrah #2: Ahmed Abdou = Ahmed M A K Abdou",
+    "Al Wakrah #3: Sultan Abuissa = Sultan Ashraf Abuissa",
+    "Al Wakrah #7: Mohammed Al Sulaiti = Mohammed Mubarak Al-Sulaiti",
+    "Al Wakrah #12: Mame Ndour = Mame Souleye Ndour",
+    "Al Wakrah #15: Mubarak Jama = Mubarak Rashid Jama",
+    "Al Wakrah #91: Youssef Ayman Badr = Youssef Bader",
+    "Al Shamal #1: Mohamed Hassan = Mohamed Hassan Mohamed",
+    "Al Shamal #13: Alioune Ndoye = Alioune Sy Badara Ndoye",
+    "Al Shamal #58: Oussama Abdenacer Arfa = Oussama Arfa",
+    "Al Arabi #4: Mouhamadou Adama Diop = Mouhamadou Diop",
+    "Al Rayyan #14: Yosaf Hassanin = Yosaf Walid Hassanen",
+    "Al Khor #1: Fahad Alojan = Fahad Mohd Alojan",
+    "Al Khor #2: Ibrahim Ahmed Almuftah = Ibrahim Al Muftah",
+    "Al Khor #3: Mohamed Ahmed Koami = Mohammed Koami",
+    "Al Khor #7: Shawki A I Ghanem = Shawki Ghanem",
+    "Al Khor #10: Deng Makuac Riak = Deng Riak",
+    "Al Khor #11: Ababacar Gueye = Babacar Gueye",
+    "Al Khor #14: Saoud Al Abdulla = Saoud Bador Al Abdulla",
+    "Al Ahli #8: Sabah Marzouq = Sabah Rashid Marzouq",
+    "Al Wakrah #13: Dedric Boyd = Dedric Lamont Boyd",
+    "Al Ahli #3: Mahmoud Darwish = Mahmoud Luay Darwish",
+    "Al Ahli #47: Filip Kraljevic = Filip Kraljevis"
+   ],
+   "impact": "players rated 105 rows 1301 league pts/100 105.6"
+  },
+  "ksa": {
+   "scanned": "2965800-2966600",
+   "games": 88,
+   "new_games": [],
+   "build": "games 88 players 161 lines 2012 bytes 2152786",
+   "merged_spellings": [
+    "Al Khaleej #10: Fawaz Ekhwan = Fawaz Ikhwan",
+    "Al Khaleej #14: Sari Algorfi = Sari Aljorfi",
+    "Mudhar #8: Haidar Aldeshiesh = Haidar Aldushesh",
+    "Al Khaleej #2: Abdallah Alhashim = Abdullah Alhashem"
+   ],
+   "impact": "players rated 156 rows 3451 league pts/100 99.7"
+  }
+ },
+ "frontier": 2964600
+}

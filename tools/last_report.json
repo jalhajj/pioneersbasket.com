@@ -1,11 +1,9 @@
 {
- "new_games": [
-  "R5 G4 Sagesse 84-73 Antonine (2960956)"
- ],
+ "new_games": [],
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 24 players 142 lines 554 bytes 554768"
+  "games 24 players 142 lines 554 bytes 606677"
  ],
  "merged_spellings": [
   "Beirut #5: Omar Tabesh = Omar Tabsh",
@@ -19,12 +17,6 @@
   "Sagesse #7: Albert English = Albert James English",
   "Atlas #20: Elias Sebaali = Elias Sebaaly"
  ],
- "unknown_status": [
-  "Jaiden Marquis Delaire (Antonine)",
-  "Marwan Ziade (N.S.A)",
-  "Petar Rakicevic (N.S.A)",
-  "Thierry Derjani (Sagesse)",
-  "Tyler Tarik Bey (Antonine)"
- ],
+ "unknown_status": [],
  "impact": "players rated 354 rows 8669 league pts/100 109.4"
 }
