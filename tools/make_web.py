@@ -13,6 +13,12 @@ open(os.path.join(ag, "index.html"), "w").write(s)
 for f in ("data.json", "history.json", "schedule.json", "impact.json", "pioneers.png", "league.png"):
     if os.path.exists(os.path.join(site, f)):
         shutil.copy(os.path.join(site, f), os.path.join(ag, f))
+# public share page: same app in read-only mode, one player at a time (pioneersbasket.com/p/#player-id)
+pub = os.path.join(web, "p"); os.makedirs(pub, exist_ok=True)
+src = open(os.path.join(site, "index.html")).read()
+phead = ('<meta name="robots" content="noindex,nofollow">\n'
+         '<script>window.PB_PUBLIC=true;window.PB_DATA_BASE="../agents/";</script>\n</head>')
+open(os.path.join(pub, "index.html"), "w").write(src.replace("</head>", phead, 1).replace("<title>FLB Agent Hub</title>", "<title>Player profile · PioneersBasket</title>", 1))
 cfg = os.path.join(ag, "config.js")
 if not os.path.exists(cfg):
     open(cfg, "w").write('// Fill in from Supabase: Project Settings > API (the "anon public" key is safe to publish).\n'

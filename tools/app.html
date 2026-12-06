@@ -186,6 +186,12 @@ tr.hid td{opacity:.4}
 .pk li small{color:var(--mut);font-size:13px;white-space:nowrap}
 .pk li[aria-selected=true],.pk li:hover{background:var(--soft)}
 .pk li.h{font-size:12px;font-weight:700;color:var(--mut);cursor:default;min-height:0;padding:8px 10px 4px;background:none}
+.shp{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.shp .in{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.shp .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.shp .row p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.pubwrap{display:grid;gap:18px;justify-items:center}
+.pubwrap .pg{box-shadow:0 8px 30px rgba(0,0,0,.18);transform-origin:top left}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 </style>
@@ -331,6 +337,7 @@ function picker(host, ids, value, onPick, opt={}){
 /* ---------- router ---------- */
 function route(){
   if (!D) return;
+  if (window.PB_PUBLIC) return renderPublic();
   const h = location.hash.slice(1)||"roster";
   document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",false));
   const nav = h.startsWith("p-")?null:document.querySelector(`#nav a[href="#${h}"]`); if (nav) nav.setAttribute("aria-current","page");
@@ -341,7 +348,7 @@ function route(){
   if (h==="admin" && window.HUB_ADMIN) return HUB_ADMIN(app);
   return renderRoster();
 }
-addEventListener("hashchange", ()=>{ route(); scrollTo(0,0); });
+addEventListener("hashchange", ()=>{ route(); scrollTo(0,0); });  // public page uses the same router
 
 /* ---------- roster ---------- */
 function sparkSVG(ls){ const v=ls.filter(l=>!l.dnp).map(gmsc); if (v.length<2) return "";
@@ -453,7 +460,7 @@ function renderPlayer(pid){
    <div style="position:relative"><div style="font-weight:600;opacity:.85">${esc(p.teams.join(" → "))}</div><h1 style="font-size:clamp(40px,7vw,72px)">${esc(fullName(p))}</h1>
    <div class="meta">${stPill(p.st)}${p.pos?`<span class="pill">${esc(p.pos)}</span>`:""}<span class="pill">#${esc(p.no)}</span><span class="pill">${played.length} games</span></div>
    ${(()=>{ const f=fixtures(t)[0]; return f?`<div style="margin-top:10px;font-weight:600">Next game: ${esc(fxLine(f,t))}</div>`:""; })()}</div>
-   <div class="acts"><button class="btn" id="tog" style="color:var(--ink)">${inR?"Remove from my players":"Add to my players"}</button><a class="btn pri" href="#social" id="mk" style="text-decoration:none;display:inline-flex;align-items:center">Make a post</a></div></section>
+   <div class="acts"><button class="btn" id="tog" style="color:var(--ink)">${inR?"Remove from my players":"Add to my players"}</button><button class="btn" id="shr" style="color:var(--ink)">Share</button><a class="btn pri" href="#social" id="mk" style="text-decoration:none;display:inline-flex;align-items:center">Make a post</a></div></section>
    <div class="filt"><div class="quick"><span class="sm mut" style="margin-right:4px">Games</span>
     ${[["all","All"],["l3","Last 3"],["l5","Last 5"],["w","Wins"],["l","Losses"],["h","Home"],["a","Away"]].map(([k,n])=>`<button class="btn" data-q="${k}">${n}</button>`).join("")}
     <select id="vs" aria-label="Opponent" style="min-height:36px;padding:4px 10px;font-size:14px"><option value="">Any opponent</option>${[...new Set(played.map(l=>l.op))].map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>
@@ -461,6 +468,7 @@ function renderPlayer(pid){
    <div id="pbody"></div>`;
   $("#tog").addEventListener("click",()=>{ toggleRoster(pid); renderPlayer(pid); });
   $("#mk").addEventListener("click",()=>{ SO.pid=pid; });
+  $("#shr").addEventListener("click",()=>openShare(pid));
   $("#chips").addEventListener("click",e=>{ const b=e.target.closest("[data-g]"); if(!b) return; const g=+b.dataset.g; PS.sel.has(g)?PS.sel.delete(g):PS.sel.add(g); if(!PS.sel.size) PS.sel.add(g); syncChips(); body(pid); });
   document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.q; let ls=played;
     if (k==="l3") ls=played.slice(-3); if (k==="l5") ls=played.slice(-5); if (k==="w") ls=played.filter(l=>l.w); if (k==="l") ls=played.filter(l=>!l.w); if (k==="h") ls=played.filter(l=>l.h); if (k==="a") ls=played.filter(l=>!l.h);
@@ -702,6 +710,138 @@ function bindReport(pid){
     const txt=`${fullName(P[pid])} · ${G0.label} ${l.h?"vs":"@"} ${l.op} (${l.w?"W":"L"} ${l.ts}-${l.os}) · grade ${r.gr}\n${r.head}.\n\n${l.pts} PTS · ${l.reb} REB · ${l.ast} AST · ${l.stl} STL · ${l.blk} BLK · ${l.tov} TOV · FG ${l.fgm}/${l.fga} · 3P ${l.m3}/${l.a3} · FT ${l.ftm}/${l.fta} · ${l.pm>0?"+":""}${l.pm} in ${mmss(l.sec)}\n\n`+
       r.P_.map(([h,t])=>`${h}\n${t}`).join("\n\n")+`\n\nWhat went well\n- ${r.good.join("\n- ")}\n\nTo work on\n- ${r.work.join("\n- ")}`;
     try { await navigator.clipboard.writeText(txt); toast("Report copied"); } catch(e){ toast("Copy blocked by the browser"); } });
+}
+
+/* ---------- shareable dossier, match report, PDF ---------- */
+const LIGHT={"var(--court)":"#f3e6cf","var(--courtl)":"#5b4630","var(--acc)":"#ff5a1f","var(--made)":"#15803d","var(--miss)":"#b9b5ab"};
+const litSVG=svg=>{ let x=svg; for (const k in LIGHT) x=x.split(k).join(LIGHT[k]); return x.replace('class="court"','xmlns="http://www.w3.org/2000/svg" width="450" height="420"'); };
+const svgImg=svg=>`<img alt="" style="width:100%;display:block" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(litSVG(svg))}">`;
+const DOC_CSS=`<style>.pg{width:794px;height:1123px;background:#fff;color:#141414;font:13px/1.45 Barlow,Arial,sans-serif;position:relative;overflow:hidden;box-sizing:border-box}
+.pg *{box-sizing:border-box}.pg h1,.pg h2,.pg h3,.pg .n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;margin:0;line-height:1.05}
+.pg .band{padding:26px 34px 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.pg .band h1{font-size:54px;font-weight:800;text-transform:uppercase}.pg .band .f{font-size:20px;font-weight:600;opacity:.85}
+.pg .band .m{margin-top:8px;font-size:14px;opacity:.92}.pg .in{padding:18px 34px 0}
+.pg .k{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.pg .k>div{background:#f3f1ec;border-radius:8px;padding:8px 8px 6px}
+.pg .k .n{font-size:26px;font-weight:800}.pg .k span{font-size:11px;color:#666}
+.pg .s{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.pg .s>div{border:1px solid #e4e1d9;border-radius:8px;padding:7px 8px}
+.pg .s .n{font-size:22px;font-weight:800}.pg .s small{display:block;font-size:10.5px;color:#666}
+.pg h2{font-size:20px;font-weight:800;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.02em}
+.pg table{width:100%;border-collapse:collapse;font-size:11.5px}.pg th,.pg td{padding:4px 5px;border-bottom:1px solid #ebe8e1;text-align:right;white-space:nowrap}
+.pg th{color:#777;font-weight:600;font-size:10.5px}.pg td:first-child,.pg th:first-child{text-align:left}
+.pg .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}.pg .dbar{display:grid;grid-template-columns:130px 1fr 40px;gap:8px;align-items:center;margin:5px 0;font-size:12px}
+.pg .dbar .dt{display:block;background:#eee;border-radius:5px;overflow:hidden;height:9px}.pg .dbar .dt em{display:block;height:9px;border-radius:5px;background:linear-gradient(90deg,#dc2626,#f59e0b 45%,#16a34a)}.pg .dbar b{text-align:right}
+.pg p{margin:0 0 6px}.pg .note{font-size:10px;color:#888}.pg .ft{position:absolute;left:34px;right:34px;bottom:18px;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#777;border-top:1px solid #e4e1d9;padding-top:8px}
+.pg .gr{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:800;flex:none}
+.pg .chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.pg .chips span{background:#f3f1ec;border-radius:6px;padding:3px 8px;font-size:12px}.pg .chips b{font-family:"Barlow Condensed",sans-serif;font-size:16px;margin-right:2px}
+.pg .vg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pg .vg>div{background:#f3f1ec;border-radius:8px;padding:8px 10px}.pg .vg ul{margin:4px 0 0;padding-left:16px}
+.pg .imp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pg .imp>div{background:#f3f1ec;border-radius:8px;padding:7px 8px}.pg .imp .n{font-size:22px;font-weight:800}</style>`;
+function docBand(p){ const t=p.teams.at(-1), fg=lightTeam(t)?"#111":"#fff";
+  return `<div class="band" style="background:${tc(t)};color:${fg}"><div><div class="f">${esc(p.first)}</div><h1>${esc(p.family)}</h1>
+    <div class="m">${esc(p.teams.join(" → "))} · #${esc(p.no)}${p.pos?" · "+esc(p.pos):""} · ${p.st==="F"?"Foreign":p.st==="L"?"Lebanese":"—"}</div></div>
+    <div style="text-align:right;font-size:13px;opacity:.9">Lebanese Basketball League<br><b style="font-size:16px">2026-27 season</b></div></div>`; }
+function docFoot(txt){ return `<div class="ft"><span>${esc(txt)}</span><b style="font-family:'Barlow Condensed',sans-serif;font-size:15px;letter-spacing:.04em;color:#111">PIONEERS<span style="color:#0bb6b2">BASKET</span></b></div>`; }
+function dossierDoc(pid){
+  const p=P[pid], ls=BYP[pid].filter(l=>!l.dnp), s=agg(ls), upd=G.at(-1).date, poolK=p.st==="L"?"L":p.st==="F"?"F":"A";
+  const kp=[["PTS",f1(s.pg("pts"))],["REB",f1(s.pg("reb"))],["AST",f1(s.pg("ast"))],["STL",f1(s.pg("stl"))],["BLK",f1(s.pg("blk"))],["TOV",f1(s.pg("tov"))],["MIN",f1(s.min)],["+/-",sgn(s.pm/s.gp)]];
+  const sh=[["FG%",s.fg,`${s.fgm}/${s.fga}`,LGS.fg],["2P%",s.p2,`${s.m2}/${s.a2}`,LGS.p2],["3P%",s.p3,`${s.m3}/${s.a3}`,LGS.p3],["FT%",s.ft,`${s.ftm}/${s.fta}`,LGS.ft],["eFG%",s.efg,"",LGS.efg],["TS%",s.ts,"",LGS.ts]];
+  const zs={}; for (const l of ls) for (const x of l.sh){ const k=zone(x[0],x[1],x[3]); zs[k]=zs[k]||[0,0]; zs[k][0]+=x[2]; zs[k][1]++; }
+  const ranks=PMET.map(([nm,k,fn])=>[nm,pctile(fn(s),k,poolK),(k==="ts"||k==="usg")?pc(fn(s)):f1(fn(s))]).filter(x=>isFinite(x[1])).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const v=IM&&IM.players[pid];
+  const last=ls.slice(-8).reverse(), hist=histRows(pid,s).filter(r=>!r.hid);
+  const lastG=ls.at(-1), rep=lastG?matchReport(pid,lastG):null;
+  const lg=leagueGS();
+  const page1=`<div class="pg">${docBand(p)}<div class="in">
+    <div class="k">${kp.map(([k,v])=>`<div><div class="n">${esc(v)}</div><span>${k} per game</span></div>`).join("")}</div>
+    <div class="s">${sh.map(([l,v,ma,g])=>`<div><div class="n">${isFinite(v)?(v*100).toFixed(1)+"%":"–"}</div><small>${l}${ma?` · ${ma}`:""}</small><small>League ${(g*100).toFixed(1)}%</small></div>`).join("")}</div>
+    <p class="note" style="margin-top:6px">${s.gp} games · ${f1(s.min)} minutes per game · stats up to ${esc(fxDate({date:upd}))}</p>
+    <div class="two"><div><h2>Shot chart</h2>${svgImg(courtSVG(hexSVG(ls.flatMap(l=>l.sh))))}
+        <p class="note" style="margin-top:4px">Green above league average from that spot, orange around it, red below. Bigger = more shots.</p>
+        <table><thead><tr><th>Zone</th><th>FG</th><th>FG%</th><th>League</th></tr></thead><tbody>${Object.keys(ZN).map(k=>{ const [m,a]=zs[k]||[0,0], g=AVGZ[k]||[0,1]; return `<tr><td>${ZN[k]}</td><td>${m}/${a}</td><td>${a?pc(m/a):"–"}</td><td>${pc(g[0]/g[1])}</td></tr>`; }).join("")}</tbody></table></div>
+      <div><h2>League ranking</h2><p class="note">Percentile among ${POOL[poolK].length} ${poolK==="L"?"Lebanese players":poolK==="F"?"foreign players":"players"} with 2+ games and 10+ minutes.</p>
+        ${ranks.map(([nm,q,val])=>`<div class="dbar"><span>${nm} <span style="color:#888">${esc(val)}</span></span><span class="dt"><em style="width:${Math.max(4,q*100)}%"></em></span><b>${Math.round(q*100)}</b></div>`).join("")}
+        ${v?`<h2>Impact, last two seasons</h2><div class="imp">${[["Offense",v[0]],["Defense",v[1]],["Total",v[0]+v[1]]].map(([l,x])=>`<div><div class="n" style="color:${x>=0?"#15803d":"#dc2626"}">${sgn(x)}</div><span style="font-size:11px;color:#666">${l} per 100 poss.</span></div>`).join("")}</div><p class="note" style="margin-top:4px">${v[17]} minutes in 2025-26 and 2026-27. PioneersBasket estimate from every lineup he played in, adjusted with his box score.</p>`:""}
+        <h2>Advanced</h2><table><tbody>${[["Usage",pc(s.usg)],["Assist %",pc(s.astp)],["Turnover %",pc(s.tovp)],["Off. rebound %",pc(s.orbp)],["Def. rebound %",pc(s.drbp)],["PIR per game",f1(s.pir)],["Game score per game",f1(s.gmsc)]].map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join("")}</tbody></table></div></div></div>
+    ${docFoot(`${fullName(p)} · player dossier · page 1 of 2 · prepared with PioneersBasket`)}</div>`;
+  const page2=`<div class="pg"><div class="in" style="padding-top:26px">
+    ${rep?`<div style="display:flex;justify-content:space-between;gap:14px;align-items:center"><div><h2 style="margin:0">Latest game · ${esc(G[lastG.g].label)} ${lastG.h?"vs":"@"} ${esc(lastG.op)} · ${lastG.w?"W":"L"} ${lastG.ts}-${lastG.os}</h2>
+        <p style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;margin:6px 0 0;line-height:1.1">${esc(rep.head)}</p></div><div class="gr" style="background:${rep.gcol}">${rep.gr}</div></div>
+      <div class="chips">${[["MIN",mmss(lastG.sec)],["PTS",lastG.pts],["REB",lastG.reb],["AST",lastG.ast],["STL",lastG.stl],["BLK",lastG.blk],["TOV",lastG.tov],["FG",`${lastG.fgm}/${lastG.fga}`],["3P",`${lastG.m3}/${lastG.a3}`],["FT",`${lastG.ftm}/${lastG.fta}`],["+/-",(lastG.pm>0?"+":"")+lastG.pm]].map(([k,x])=>`<span><b>${esc(x)}</b>${k}</span>`).join("")}</div>
+      ${rep.P_.filter(([h])=>["Scoring","Playmaking","Impact"].includes(h)).map(([h,t])=>`<p><b>${h}.</b> ${esc(t)}</p>`).join("")}
+      <div class="vg"><div><b>What went well</b><ul>${rep.good.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><b>To work on</b><ul>${rep.work.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
+    <h2>Last games</h2><table><thead><tr><th>Game</th><th>Opp</th><th>Result</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG</th><th>3P</th><th>FT</th><th>+/-</th><th>Grade</th></tr></thead><tbody>
+      ${last.map(l=>{ const q=lg.filter(x=>x<=gmsc(l)).length/lg.length; return `<tr><td>${esc(G[l.g].label)} · ${esc(G[l.g].date.slice(5))}</td><td>${l.h?"vs":"@"} ${esc(tcode(l.op))}</td><td>${l.w?"W":"L"} ${l.ts}-${l.os}</td><td>${mmss(l.sec)}</td><td><b>${l.pts}</b></td><td>${l.reb}</td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.fgm}/${l.fga}</td><td>${l.m3}/${l.a3}</td><td>${l.ftm}/${l.fta}</td><td>${l.pm>0?"+":""}${l.pm}</td><td><b>${gradeOf(q)[0]}</b></td></tr>`; }).join("")}</tbody></table>
+    <h2>Season by season</h2><table><thead><tr><th>Season</th><th>Team</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>FG%</th><th>3P%</th><th>FT%</th><th>TS%</th><th>PIR</th></tr></thead><tbody>
+      ${hist.slice().reverse().map(r=>`<tr${r.cur?' style="font-weight:700"':""}><td>${esc(r.season)}</td><td>${esc(r.team)}</td><td>${r.gp}</td><td>${f1(r.mpg)}</td><td>${f1(r.ppg)}</td><td>${f1(r.rpg)}</td><td>${f1(r.apg)}</td><td>${pc(r.fg)}</td><td>${pc(r.p3)}</td><td>${pc(r.ft)}</td><td>${pc(r.ts)}</td><td>${f1(r.pir)}</td></tr>`).join("")}</tbody></table>
+    <p class="note" style="margin-top:6px">Per game, Lebanese first division, regular season and playoffs. Grades compare each game with every individual game of the season (A+ = top 5%).</p></div>
+    ${docFoot(`${fullName(p)} · player dossier · page 2 of 2 · pioneersbasket.com`)}</div>`;
+  return page1+page2;
+}
+function reportDoc(pid,g){
+  const p=P[pid], l=BYP[pid].find(x=>x.g===g&&!x.dnp); if(!l) return "";
+  const r=matchReport(pid,l), qs=l.q.slice(0,l.q[4]?5:4), mx=Math.max(1,...qs);
+  return `<div class="pg">${docBand(p)}<div class="in">
+    <div style="display:flex;justify-content:space-between;gap:14px;align-items:center"><div><h2 style="margin:0">Match report · ${esc(G[l.g].label)} ${l.h?"vs":"@"} ${esc(l.op)} · ${l.w?"W":"L"} ${l.ts}-${l.os} · ${esc(fxDate({date:G[l.g].date}))}</h2>
+      <p style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;margin:6px 0 0;line-height:1.08">${esc(r.head)}</p></div><div class="gr" style="background:${r.gcol}">${r.gr}</div></div>
+    <div class="chips">${[["MIN",mmss(l.sec)],["PTS",l.pts],["REB",l.reb],["AST",l.ast],["STL",l.stl],["BLK",l.blk],["TOV",l.tov],["FG",`${l.fgm}/${l.fga}`],["3P",`${l.m3}/${l.a3}`],["FT",`${l.ftm}/${l.fta}`],["+/-",(l.pm>0?"+":"")+l.pm]].map(([k,x])=>`<span><b>${esc(x)}</b>${k}</span>`).join("")}</div>
+    <div class="two"><div>${r.P_.slice(0,3).map(([h,t])=>`<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join("")}</div>
+      <div>${r.P_.slice(3).map(([h,t])=>`<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join("")}
+        <div style="display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:6px">${qs.map((v,i)=>`<div style="flex:1;text-align:center;font-size:11px;color:#666"><i style="display:block;height:${Math.round(v/mx*48)+2}px;background:#ff5a1f;border-radius:3px 3px 0 0;margin-bottom:3px"></i>${i===4?"OT":"Q"+(i+1)}: ${v}</div>`).join("")}</div></div></div>
+    <h2>Shots in this game</h2><div class="two"><div>${svgImg(courtSVG(l.sh.map(x=>{ const [cx,cy]=cxy(x[0],x[1]); return x[2]?`<circle cx="${cx}" cy="${cy}" r="2.6" fill="var(--made)" stroke="#fff" stroke-width=".5"/>`:`<g stroke="var(--miss)" stroke-width="1.1"><line x1="${cx-1.8}" y1="${cy-1.8}" x2="${+cx+1.8}" y2="${+cy+1.8}"/><line x1="${+cx+1.8}" y1="${cy-1.8}" x2="${cx-1.8}" y2="${+cy+1.8}"/></g>`; }).join("")))}</div>
+      <div><h2 style="margin-top:0">Verdict</h2><div class="vg" style="grid-template-columns:1fr"><div><b>What went well</b><ul>${r.good.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><b>To work on</b><ul>${r.work.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
+      <p class="note" style="margin-top:8px">Grade compares his game score (${r.gs.toFixed(1)}) with every individual game of the season with 10+ minutes: A+ is the top 5%.</p></div></div></div>
+    ${docFoot(`${fullName(p)} · match report · prepared with PioneersBasket · pioneersbasket.com`)}</div>`;
+}
+let libsP=null;
+function loadLibs(){ if (libsP) return libsP; const add=src=>new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=()=>rej(new Error("Could not load "+src)); document.head.appendChild(s); });
+  libsP=Promise.all([add("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),add("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")]); return libsP; }
+async function exportPDF(html,filename){
+  await loadLibs(); try { await document.fonts.ready; } catch(e){}
+  const box=document.createElement("div"); box.style.cssText="position:fixed;left:-10000px;top:0;width:794px;z-index:-1"; box.innerHTML=DOC_CSS+html; document.body.appendChild(box);
+  await Promise.all([...box.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{ im.onload=im.onerror=r; })));
+  try {
+    const pdf=new window.jspdf.jsPDF({unit:"pt",format:"a4",orientation:"portrait"}), W=pdf.internal.pageSize.getWidth(), Hh=pdf.internal.pageSize.getHeight();
+    const pages=[...box.querySelectorAll(".pg")];
+    for (let i=0;i<pages.length;i++){ const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
+      if (i) pdf.addPage(); pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,W,Hh); }
+    const blob=pdf.output("blob");
+    if (window.claude){ const dls=await window.claude.use("downloads"); if(!dls) throw new Error("Downloads are not available here"); await dls.save({filename,data:blob}); }
+    else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); }
+    toast("PDF ready");
+  } finally { box.remove(); }
+}
+const fileBase=p=>`${p.first} ${p.family}`.replace(/[^A-Za-z0-9 ]+/g,"").replace(/\s+/g,"_");
+const shareURL=(pid,g)=>`https://pioneersbasket.com/p/#${pid}${g!=null?"--g"+g:""}`;
+function openShare(pid){
+  const p=P[pid], played=BYP[pid].filter(l=>!l.dnp), g=PS.rep!=null?PS.rep:(played.at(-1)||{}).g, onSite=/pioneersbasket\.com$/.test(location.hostname);
+  const d=document.createElement("div"); d.className="shp"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Share");
+  d.innerHTML=`<div class="in"><h2 style="margin:0 0 4px">Share ${esc(fullName(p))}</h2><p class="mut sm" style="margin:0 0 8px">For clubs, coaches and scouts. Your notes and private links are never included.</p>
+    <div class="row"><div><b>Player dossier (PDF, 2 pages)</b><p>Season stats, shooting, shot chart, league ranking, impact, last games, career.</p></div><button class="btn pri" data-x="dos">Download</button></div>
+    ${g!=null?`<div class="row"><div><b>Match report (PDF, 1 page)</b><p>${esc(G[g].label)} ${(played.find(l=>l.g===g)||{}).h?"vs":"@"} ${esc((played.find(l=>l.g===g)||{}).op||"")}: grade, analysis, shots, verdict.</p></div><button class="btn pri" data-x="rep">Download</button></div>`:""}
+    <div class="row"><div><b>Public link</b><p>${onSite?"Opens without an account, on any phone. Always up to date.":"Available on pioneersbasket.com/agents."}</p></div>${onSite?`<button class="btn" data-x="lnk">Copy link</button>`:""}</div>
+    ${onSite&&g!=null?`<div class="row"><div><b>Public link to this match report</b><p>${esc(G[g].label)}</p></div><button class="btn" data-x="lnr">Copy link</button></div>`:""}
+    <p class="note" id="shm" role="status"></p><button class="btn" data-x="close" style="margin-top:6px">Close</button></div>`;
+  document.body.appendChild(d);
+  const msg=m=>{ d.querySelector("#shm").textContent=m; };
+  d.addEventListener("click",async e=>{ if (e.target===d) return d.remove(); const b=e.target.closest("[data-x]"); if(!b) return; const x=b.dataset.x;
+    if (x==="close") return d.remove();
+    if (x==="lnk"||x==="lnr"){ try { await navigator.clipboard.writeText(shareURL(pid,x==="lnr"?g:null)); msg("Link copied: paste it in WhatsApp or an email."); } catch(err){ msg(shareURL(pid,x==="lnr"?g:null)); } return; }
+    b.disabled=true; const t=b.textContent; b.textContent="Preparing…";
+    try { if (x==="dos") await exportPDF(dossierDoc(pid),`${fileBase(p)}_dossier.pdf`); else await exportPDF(reportDoc(pid,g),`${fileBase(p)}_${G[g].label.replace(/\s+/g,"")}_report.pdf`); msg("Downloaded."); }
+    catch(err){ msg(String(err.message||err)); } finally { b.disabled=false; b.textContent=t; } });
+}
+function renderPublic(){
+  const h=decodeURIComponent(location.hash.slice(1)); const m=h.match(/^(.*?)(?:--g(\d+))?$/); const pid=m&&m[1], g=m&&m[2]!=null?+m[2]:null;
+  document.querySelector(".top nav")?.remove(); document.getElementById("who")?.remove();
+  const br=document.querySelector(".brand"); if (br){ br.href="/"; br.innerHTML="<span>Pioneers<b>Basket</b></span>"; }
+  if (!pid||!P[pid]||!(BYP[pid]||[]).some(l=>!l.dnp)){ app.innerHTML=`<h1>Player not found</h1><p class="mut">Check the link you received.</p>`; return; }
+  const p=P[pid], html=g!=null&&BYP[pid].some(l=>l.g===g&&!l.dnp)?reportDoc(pid,g):dossierDoc(pid);
+  document.title=`${fullName(p)} · PioneersBasket`;
+  app.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px"><div><h1 style="font-size:32px">${esc(fullName(p))}</h1><p class="mut" style="margin:4px 0 0">${g!=null?"Match report":"Player dossier"} · Lebanese Basketball League 2026-27</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${g!=null?`<a class="btn" href="#${esc(pid)}" style="text-decoration:none;display:inline-flex;align-items:center">Full dossier</a>`:""}<button class="btn pri" id="pdl">Download PDF</button></div></div>
+    <div class="pubwrap" id="pw">${DOC_CSS}${html}</div>`;
+  const fit=()=>{ const w=Math.min(794,$("#pw").clientWidth), sc=w/794; document.querySelectorAll("#pw .pg").forEach(pg=>{ pg.style.transform=`scale(${sc})`; pg.style.marginBottom=`${-1123*(1-sc)}px`; pg.style.marginRight=`${-794*(1-sc)}px`; }); };
+  fit(); addEventListener("resize",fit);
+  $("#pdl").addEventListener("click",async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="Preparing…"; try { await exportPDF(html,`${fileBase(p)}_${g!=null?"report":"dossier"}.pdf`); } catch(err){ toast(String(err.message||err)); } b.disabled=false; b.textContent="Download PDF"; });
 }
 
 /* ---------- best team fit ---------- */
@@ -972,7 +1112,7 @@ const getPick=t=>{ const d=PDEF[t]; const c=ST.pick[t]; return c&&Array.isArray(
 const statsFor=(t,obj,which)=>{ const cat=kindOf(t)==="season"?SSTAT:GSTAT; return getPick(t)[which].filter(k=>cat[k]).map(k=>cat[k][1](obj)); };
 const LOGO={img:null}; try { const u=localStorage.getItem(LKEY+"-logo"); if(u){ const im=new Image(); im.src=u; LOGO.img=im; } } catch(e){}
 
-const IMG = {}; for (const k of ["pioneers","league"]){ IMG[k]=new Image(); IMG[k].src=(window.EMB_IMG&&window.EMB_IMG[k])||k+".png"; }
+const IMG = {}; for (const k of ["pioneers","league"]){ IMG[k]=new Image(); IMG[k].src=(window.EMB_IMG&&window.EMB_IMG[k])||(window.PB_DATA_BASE||"")+k+".png"; }
 function seasonAgg(pid){ return agg(BYP[pid]); }
 async function drawPost(cv){
   try { await Promise.all(['800 100px "Barlow Condensed"','700 40px "Barlow Condensed"','600 40px "Barlow Condensed"','500 26px Barlow','600 30px Barlow'].map(f=>document.fonts.load(f))); } catch(e){}
@@ -1085,9 +1225,11 @@ function caption(lang){
   try {
     const emb=document.getElementById("emb-data");
     if (emb){ D=JSON.parse(emb.textContent); try { H=JSON.parse(document.getElementById("emb-hist").textContent); } catch(e) {} try { SCH=JSON.parse(document.getElementById("emb-sched").textContent); } catch(e) {} try { IM=JSON.parse(document.getElementById("emb-impact").textContent); } catch(e) {} }
-    else { const [r, rh, rs] = await Promise.all([fetch("data.json"), fetch("history.json").catch(()=>null), fetch("schedule.json").catch(()=>null)]); if (!r.ok) throw new Error(r.status);
-      fetch("impact.json").then(x=>x.ok?x.json():null).then(j=>{ if(j){ IM=j; const c=document.getElementById("fitc"); if(c&&PS.pid) c.innerHTML=fitCard(PS.pid);
+    else { const B=window.PB_DATA_BASE||"";
+      const [r, rh, rs] = await Promise.all([fetch(B+"data.json"), fetch(B+"history.json").catch(()=>null), fetch(B+"schedule.json").catch(()=>null)]); if (!r.ok) throw new Error(r.status);
+      const impP=fetch(B+"impact.json").then(x=>x.ok?x.json():null).then(j=>{ if(j){ IM=j; const c=document.getElementById("fitc"); if(c&&PS.pid) c.innerHTML=fitCard(PS.pid);
         const m=document.getElementById("mrc"); if(m&&PS.pid){ m.outerHTML=reportCard(PS.pid); bindReport(PS.pid); } } }).catch(()=>{});
+      if (window.PB_PUBLIC) await impP;
       D = await r.json(); try { if (rh && rh.ok) H = await rh.json(); } catch(e) {} try { if (rs && rs.ok) SCH = await rs.json(); } catch(e) {} }
   } catch(e){ $("#loading").textContent = "Could not load the season data. Reload the page."; return; }
   G=D.games; P=D.players;
