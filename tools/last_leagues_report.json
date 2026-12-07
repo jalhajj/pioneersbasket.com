@@ -2,13 +2,15 @@
  "leagues": {
   "gre": {
    "scanned": "2965800-2966600",
-   "new_games": [],
-   "games": 60,
-   "build": "games 60 players 217 lines 1419 bytes 1729322",
+   "new_games": [
+    "None Doxa Lefkadas ELABET 69-88 Olympiacos Piraeus (2902750)"
+   ],
+   "games": 61,
+   "build": "games 61 players 217 lines 1443 bytes 1755884",
    "merged_spellings": [
     "AEK #2: Greg Brown III = Gregory James Brown III"
    ],
-   "impact": "players rated 211 rows 3542 league pts/100 107.6"
+   "impact": "players rated 211 rows 3581 league pts/100 107.7"
   },
   "qat": {
    "scanned": "2965800-2966600",
@@ -72,16 +74,12 @@
    "impact": "players rated 156 rows 3451 league pts/100 99.7"
   },
   "nbl": {
-   "skipped": [
-    "Perth Wildcats v Tasmania JackJumpers men 12-11-2026: no play-by-play",
-    "Cairns Taipans v Sydney Kings men 13-11-2026: no play-by-play"
-   ],
-   "games": 81,
-   "build": "games 81 players 162 lines 1954 bytes 2333978",
+   "games": 83,
+   "build": "games 83 players 162 lines 2007 bytes 2384672",
    "merged_spellings": [
     ""
    ],
-   "impact": "players rated 150 rows 5134 league pts/100 117.1"
+   "impact": "players rated 150 rows 5239 league pts/100 117.0"
   }
  },
  "frontier": 2964600
