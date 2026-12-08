@@ -1,11 +1,11 @@
 {
  "new_games": [
-  "R5 G5 Riyadi 95-74 Beirut (2960953)"
+  "R6 G1 Chabeb El Batroun 76-82 Central (2960959)"
  ],
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 25 players 142 lines 578 bytes 629150"
+  "games 26 players 144 lines 601 bytes 652643"
  ],
  "merged_spellings": [
   "Beirut #5: Omar Tabesh = Omar Tabsh",
@@ -19,6 +19,8 @@
   "Sagesse #7: Albert English = Albert James English",
   "Atlas #20: Elias Sebaali = Elias Sebaaly"
  ],
- "unknown_status": [],
- "impact": "players rated 354 rows 8720 league pts/100 109.4"
+ "unknown_status": [
+  "Brian Lamar Bowen Ii (Chabeb El Batroun)"
+ ],
+ "impact": "players rated 355 rows 8757 league pts/100 109.4"
 }

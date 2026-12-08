@@ -1,10 +1,8 @@
 {
  "leagues": {
   "gre": {
-   "scanned": "2965800-2966600",
-   "new_games": [
-    "None Doxa Lefkadas ELABET 69-88 Olympiacos Piraeus (2902750)"
-   ],
+   "scanned": "2965800-2967300",
+   "new_games": [],
    "games": 61,
    "build": "games 61 players 217 lines 1443 bytes 1755884",
    "merged_spellings": [
@@ -13,7 +11,7 @@
    "impact": "players rated 211 rows 3581 league pts/100 107.7"
   },
   "qat": {
-   "scanned": "2965800-2966600",
+   "scanned": "2965800-2967300",
    "new_games": [],
    "games": 31,
    "build": "games 31 players 125 lines 670 bytes 733675",
@@ -61,7 +59,7 @@
    "impact": "players rated 105 rows 1301 league pts/100 105.6"
   },
   "ksa": {
-   "scanned": "2965800-2966600",
+   "scanned": "2965800-2967300",
    "new_games": [],
    "games": 88,
    "build": "games 88 players 161 lines 2012 bytes 2152786",
@@ -82,5 +80,5 @@
    "impact": "players rated 150 rows 5239 league pts/100 117.0"
   }
  },
- "frontier": 2964600
+ "frontier": 2965300
 }
