@@ -41,7 +41,8 @@ td:first-child,th:first-child{text-align:left}
 @media(max-width:600px){table{font-size:13px}}
 </style>
 <meta name="robots" content="noindex,nofollow">
-<script>window.PB_PUBLIC=true;window.PB_DATA_BASE="../agents/";</script>
+<script src="../agents/config.js"></script>
+<script>window.PB_PUBLIC=true;</script>
 </head>
 <body>
 
@@ -232,6 +233,10 @@ let ST = {roster:[], notes:{}, links:{}, hide:{}, pick:{}, brand:{mode:"pioneers
 let H = {players:{}};
 let SCH = {games:[]};
 let IM = null;
+/* data files on the website are encrypted; auth.js gives approved agents window.HUB_DECRYPT */
+async function getJSON(url){ const r=await fetch(url); if (!r.ok) throw new Error(r.status); const j=await r.json();
+  if (j && j.enc===1){ if (!window.HUB_DECRYPT) throw new Error("locked"); return window.HUB_DECRYPT(j); } return j; }
+const getJSONo = url => getJSON(url).catch(()=>null);
 function useL(code){ const x=LGD[code]; if (!x) return false; CUR=code; D=x.D; G=x.G; P=x.P; BYP=x.BYP; POOL=x.POOL; AVGZ=x.AVGZ; LGS=x.LGS; IM=x.IM; H=x.H; SCH=x.SCH; TEAM=x.TEAM;
   const sel=document.getElementById("lgsel"); if (sel && sel.value!==code) sel.value=code; return true; }
 function prepLeague(code,d,h,sch,teams){ const prev=CUR; const x={D:d,G:d.games,P:d.players,BYP:{},H:h||{players:{}},SCH:sch||{games:[]},IM:null,TEAM:teams||{}};
@@ -246,9 +251,8 @@ function refreshImpact(){ const c=document.getElementById("fitc"); if(c&&PS.pid&
 function loadLeague(code){ if (LGD[code]) return Promise.resolve(LGD[code]); if (LDP[code]) return LDP[code];
   const m=LEAGUES.find(x=>x.code===code); if (!m||code==="flb") return Promise.reject(new Error("League not available"));
   const B=(window.PB_DATA_BASE||"")+m.dir;
-  return LDP[code]=(async()=>{ const r=await fetch(B+"data.json"); if (!r.ok) throw new Error(r.status);
-    const x=prepLeague(code, await r.json(), null, null, m.teams);
-    const ip=fetch(B+"impact.json").then(y=>y.ok?y.json():null).then(j=>{ if(j){ x.IM=j; if (CUR===code){ IM=j; refreshImpact(); } } }).catch(()=>{});
+  return LDP[code]=(async()=>{ const x=prepLeague(code, await getJSON(B+"data.json"), null, null, m.teams);
+    const ip=getJSONo(B+"impact.json").then(j=>{ if(j){ x.IM=j; if (CUR===code){ IM=j; refreshImpact(); } } }).catch(()=>{});
     if (window.PB_PUBLIC) await ip;
     return x; })().catch(e=>{ delete LDP[code]; throw e; }); }
 async function ensureLeague(code){ if (LGD[code]) return true;
@@ -365,7 +369,7 @@ const HH = () => (LGD.flb&&LGD.flb.H)||H;
 function hpid(pid){ if (lgOf(pid)==="flb") return pid; const L=(LGI().flb_link||{})[pid]; if (L!==undefined) return L||null;
   const id=String(pid).split(":")[1]||""; return (HH().players||{})[id]?id:null; }   // same name in the Lebanese league = same player (press "Not him" otherwise)
 const SHH={}, SHD={};
-function loadShots(se){ return SHH[se]||(SHH[se]=fetch((window.PB_DATA_BASE||"")+"shots/"+se+".json").then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(d=>SHD[se]=d).catch(e=>{ delete SHH[se]; throw e; })); }
+function loadShots(se){ return SHH[se]||(SHH[se]=getJSON((window.PB_DATA_BASE||"")+"shots/"+se+".json").then(d=>SHD[se]=d).catch(e=>{ delete SHH[se]; throw e; })); }
 const unpackShots = f => { const o=[]; for (let i=0;i+2<f.length;i+=3){ const v=f[i+2]; o.push([f[i]/10,f[i+1]/10,v&1,(v>>1)&1,(v>>2)&7,0,(v>>5)&1]); } return o; };
 function pastShotSeasons(pid){ const hp=hpid(pid); if (!hp) return [];
   const ids=[hp,...(lgOf(pid)==="flb"?(P[pid].alt||[]):[])], hid=ST.hide[pid]||[], by={};
@@ -421,7 +425,6 @@ function picker(host, ids, value, onPick, opt={}){
 /* ---------- router ---------- */
 function route(){
   if (!D) return;
-  if (window.PB_PUBLIC) return renderPublic();
   const h = location.hash.slice(1)||"roster";
   document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",false));
   const nav = h.startsWith("p-")?null:document.querySelector(`#nav a[href="#${h}"]`); if (nav) nav.setAttribute("aria-current","page");
@@ -1008,38 +1011,50 @@ async function exportPDF(html,filename){
 const fileBase=p=>`${p.first} ${p.family}`.replace(/[^A-Za-z0-9 ]+/g,"").replace(/\s+/g,"_");
 const shareURL=(pid,g)=>`https://pioneersbasket.com/p/#${pid}${g!=null?"--g"+g:""}`;
 function openShare(pid){
-  const p=P[pid], played=BYP[pid].filter(l=>!l.dnp), g=PS.rep!=null?PS.rep:(played.at(-1)||{}).g, onSite=/pioneersbasket\.com$/.test(location.hostname);
+  const p=P[pid], played=BYP[pid].filter(l=>!l.dnp), g=PS.rep!=null?PS.rep:(played.at(-1)||{}).g, HS=!!window.HUB_SHARE;
   const d=document.createElement("div"); d.className="shp"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Share");
   d.innerHTML=`<div class="in"><h2 style="margin:0 0 4px">Share ${esc(fullName(p))}</h2><p class="mut sm" style="margin:0 0 8px">For clubs, coaches and scouts. Your notes and private links are never included.</p>
     <div class="row"><div><b>Player dossier (PDF, 2 pages)</b><p>Season stats, shooting, shot chart, league ranking, impact, last games, career.</p></div><button class="btn pri" data-x="dos">Download</button></div>
     ${g!=null?`<div class="row"><div><b>Match report (PDF, 1 page)</b><p>${esc(G[g].label)} ${(played.find(l=>l.g===g)||{}).h?"vs":"@"} ${esc((played.find(l=>l.g===g)||{}).op||"")}: grade, analysis, shots, verdict.</p></div><button class="btn pri" data-x="rep">Download</button></div>`:""}
-    <div class="row"><div><b>Public link</b><p>${onSite?"Opens without an account, on any phone. Always up to date.":"Available on pioneersbasket.com/agents."}</p></div>${onSite?`<button class="btn" data-x="lnk">Copy link</button>`:""}</div>
-    ${onSite&&g!=null?`<div class="row"><div><b>Public link to this match report</b><p>${esc(G[g].label)}</p></div><button class="btn" data-x="lnr">Copy link</button></div>`:""}
+    <div class="row"><div><b>Public link to the dossier</b><p>${HS?"Opens without an account, on any phone. It is a snapshot of today: make a new link after new games.":"Available on pioneersbasket.com/agents."}</p></div>${HS?`<button class="btn" data-x="lnk">Create link</button>`:""}</div>
+    ${HS&&g!=null?`<div class="row"><div><b>Public link to this match report</b><p>${esc(G[g].label)}: only this page is shared.</p></div><button class="btn" data-x="lnr">Create link</button></div>`:""}
     <p class="note" id="shm" role="status"></p><button class="btn" data-x="close" style="margin-top:6px">Close</button></div>`;
   document.body.appendChild(d);
   const msg=m=>{ d.querySelector("#shm").textContent=m; };
   d.addEventListener("click",async e=>{ if (e.target===d) return d.remove(); const b=e.target.closest("[data-x]"); if(!b) return; const x=b.dataset.x;
     if (x==="close") return d.remove();
-    if (x==="lnk"||x==="lnr"){ try { await navigator.clipboard.writeText(shareURL(pid,x==="lnr"?g:null)); msg("Link copied: paste it in WhatsApp or an email."); } catch(err){ msg(shareURL(pid,x==="lnr"?g:null)); } return; }
+    if (x==="lnk"||x==="lnr"){ b.disabled=true; msg("Creating the link…");
+      try { const rep=x==="lnr", html=rep?reportDoc(pid,g):dossierDoc(pid), title=fullName(p)+(rep?` · ${G[g].label} ${(played.find(l=>l.g===g)||{}).h?"vs":"@"} ${(played.find(l=>l.g===g)||{}).op||""}`:"");
+        const id=await window.HUB_SHARE(pid,rep?"report":"dossier",title,html), url=location.origin+"/p/#"+id;
+        try { await navigator.clipboard.writeText(url); msg("Link copied: "+url); } catch(err){ msg(url); } }
+      catch(err){ msg("Could not create the link: "+String(err.message||err)); } finally { b.disabled=false; } return; }
     b.disabled=true; const t=b.textContent; b.textContent="Preparing…";
     try { if (x==="dos") await exportPDF(dossierDoc(pid),`${fileBase(p)}_dossier.pdf`); else await exportPDF(reportDoc(pid,g),`${fileBase(p)}_${G[g].label.replace(/\s+/g,"")}_report.pdf`); msg("Downloaded."); }
     catch(err){ msg(String(err.message||err)); } finally { b.disabled=false; b.textContent=t; } });
 }
-function renderPublic(){
-  const h=decodeURIComponent(location.hash.slice(1)); const m=h.match(/^(.*?)(?:--g(\d+))?$/); const pid=m&&m[1], g=m&&m[2]!=null?+m[2]:null;
-  { const c=lgOf(pid); if (!LGD[c] && LEAGUES.some(x=>x.code===c)){ ensureLeague(c).then(ok=>ok&&renderPublic()); return; } if (LGD[c]) useL(c); }
-  document.querySelector(".top nav")?.remove(); document.getElementById("who")?.remove();
+/* public share page: shows one snapshot (dossier or match report) saved by an agent; no data files are loaded */
+function loadPurify(){ return window.DOMPurify?Promise.resolve():new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"; sc.onload=res; sc.onerror=()=>rej(new Error("Could not load the page")); document.head.appendChild(sc); }); }
+async function renderShare(){
+  document.querySelector(".top nav")?.remove(); document.getElementById("who")?.remove(); document.getElementById("lgsel")?.remove();
   const br=document.querySelector(".brand"); if (br){ br.href="/"; br.innerHTML="<span>Pioneers<b>Basket</b></span>"; }
-  if (!pid||!P[pid]||!(BYP[pid]||[]).some(l=>!l.dnp)){ app.innerHTML=`<h1>Player not found</h1><p class="mut">Check the link you received.</p>`; return; }
-  const p=P[pid], html=g!=null&&BYP[pid].some(l=>l.g===g&&!l.dnp)?reportDoc(pid,g):dossierDoc(pid);
-  document.title=`${fullName(p)} · PioneersBasket`;
-  app.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px"><div><h1 style="font-size:32px">${esc(fullName(p))}</h1><p class="mut" style="margin:4px 0 0">${g!=null?"Match report":"Player dossier"} · ${esc(LGI().full)} ${esc(LGI().season)}</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${g!=null?`<a class="btn" href="#${esc(pid)}" style="text-decoration:none;display:inline-flex;align-items:center">Full dossier</a>`:""}<button class="btn pri" id="pdl">Download PDF</button></div></div>
+  const id=decodeURIComponent(location.hash.slice(1)).trim(), C=window.PB_CONFIG||{};
+  app.innerHTML=`<p class="mut">Loading…</p>`;
+  let sh=null;
+  try { if (/^[a-z0-9]{6,40}$/i.test(id) && C.supabaseUrl){
+    const r=await fetch(C.supabaseUrl+"/rest/v1/rpc/pb_get_share",{method:"POST",headers:{apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey,"Content-Type":"application/json"},body:JSON.stringify({sid:id})});
+    if (r.ok){ const a=await r.json(); sh=a&&a[0]; } } } catch(e) {}
+  if (!sh){ app.innerHTML=`<h1>Link not found</h1><p class="mut">This link has expired or was removed. Ask the agent who sent it for a new one.</p>`; return; }
+  try { await loadPurify(); } catch(e){ app.innerHTML=`<p class="mut">${esc(e.message)}</p>`; return; }
+  const html=DOMPurify.sanitize(sh.html,{USE_PROFILES:{html:true,svg:true,svgFilters:true}});
+  document.title=`${sh.title} · PioneersBasket`;
+  app.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px"><div><h1 style="font-size:32px">${esc(sh.title)}</h1><p class="mut" style="margin:4px 0 0">${sh.kind==="report"?"Match report":"Player dossier"} · as of ${esc(new Date(sh.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))} · PioneersBasket</p></div>
+    <button class="btn pri" id="pdl">Download PDF</button></div>
     <div class="pubwrap" id="pw">${DOC_CSS}${html}</div>`;
   fitPages($("#pw"));
   const fit=()=>{ const w=Math.min(794,$("#pw").clientWidth), sc=w/794; document.querySelectorAll("#pw .pg").forEach(pg=>{ pg.style.transform=`scale(${sc})`; pg.style.marginBottom=`${-1123*(1-sc)}px`; pg.style.marginRight=`${-794*(1-sc)}px`; }); };
   fit(); addEventListener("resize",fit);
-  $("#pdl").addEventListener("click",async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="Preparing…"; try { await exportPDF(html,`${fileBase(p)}_${g!=null?"report":"dossier"}.pdf`); } catch(err){ toast(String(err.message||err)); } b.disabled=false; b.textContent="Download PDF"; });
+  $("#pdl").addEventListener("click",async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="Preparing…";
+    try { await exportPDF(html,`${sh.title.replace(/[^A-Za-z0-9]+/g,"_")}_${sh.kind}.pdf`); } catch(err){ toast(String(err.message||err)); } b.disabled=false; b.textContent="Download PDF"; });
 }
 
 /* ---------- best team fit ---------- */
@@ -1427,17 +1442,17 @@ function caption(lang){
 
 /* ---------- load ---------- */
 (async()=>{
+  if (window.PB_PUBLIC) { renderShare(); return; }   // public share page: one frozen snapshot, no data files
   if (window.HUB_GATE) { try { await window.HUB_GATE; } catch(e) { return; } }
   let flbIM=null;
   try {
     const emb=document.getElementById("emb-data");
     if (emb){ D=JSON.parse(emb.textContent); try { H=JSON.parse(document.getElementById("emb-hist").textContent); } catch(e) {} try { SCH=JSON.parse(document.getElementById("emb-sched").textContent); } catch(e) {} try { flbIM=JSON.parse(document.getElementById("emb-impact").textContent); } catch(e) {} }
     else { const B=window.PB_DATA_BASE||"";
-      const [r, rh, rs, rl] = await Promise.all([fetch(B+"data.json"), fetch(B+"history.json").catch(()=>null), fetch(B+"schedule.json").catch(()=>null), fetch(B+"leagues.json").catch(()=>null)]); if (!r.ok) throw new Error(r.status);
-      const impP=fetch(B+"impact.json").then(x=>x.ok?x.json():null).then(j=>{ if(j){ flbIM=j; if (LGD.flb){ LGD.flb.IM=j; if (CUR==="flb") IM=j; refreshImpact(); } } }).catch(()=>{});
-      if (window.PB_PUBLIC) await impP;
-      try { if (rl && rl.ok){ const j=await rl.json(); LEAGUES=[FLBMETA, ...(j.leagues||[]).map(m=>Object.assign({hist:false},m))]; } } catch(e) {}
-      D = await r.json(); try { if (rh && rh.ok) H = await rh.json(); } catch(e) {} try { if (rs && rs.ok) SCH = await rs.json(); } catch(e) {} }
+      const [d, h, sc, lj] = await Promise.all([getJSON(B+"data.json"), getJSONo(B+"history.json"), getJSONo(B+"schedule.json"), getJSONo(B+"leagues.json")]);
+      getJSONo(B+"impact.json").then(j=>{ if(j){ flbIM=j; if (LGD.flb){ LGD.flb.IM=j; if (CUR==="flb") IM=j; refreshImpact(); } } });
+      if (lj) LEAGUES=[FLBMETA, ...(lj.leagues||[]).map(m=>Object.assign({hist:false},m))];
+      D=d; if (h) H=h; if (sc) SCH=sc; }
   } catch(e){ $("#loading").textContent = "Could not load the season data. Reload the page."; return; }
   window.__fixWith=AL=>{ let ch=false; const fx=x=>{ const y=AL[x]; if (y&&y!==x){ ch=true; return y; } return x; };
     ST.roster=[...new Set((ST.roster||[]).map(fx))];

@@ -17,7 +17,7 @@ jobs:
           python-version: "3.12"
       - name: Rebuild data
         run: |
-          pip install --quiet numpy
+          pip install --quiet numpy cryptography
           mkdir -p work/raw build_site
           cp tools/app.html build_site/index.html
           cp agents/history.json agents/pioneers.png agents/league.png build_site/

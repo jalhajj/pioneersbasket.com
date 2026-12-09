@@ -24,13 +24,20 @@ if os.path.isdir(os.path.join(site, "leagues")):
 # public share page: same app in read-only mode, one player at a time (pioneersbasket.com/p/#player-id)
 pub = os.path.join(web, "p"); os.makedirs(pub, exist_ok=True)
 src = open(os.path.join(site, "index.html")).read()
-phead = ('<meta name="robots" content="noindex,nofollow">\n'
-         '<script>window.PB_PUBLIC=true;window.PB_DATA_BASE="../agents/";</script>\n</head>')
+phead = ('<meta name="robots" content="noindex,nofollow">\n<script src="../agents/config.js"></script>\n'
+         '<script>window.PB_PUBLIC=true;</script>\n</head>')  # shows saved snapshots only (Supabase pb_get_share), never the data files
 open(os.path.join(pub, "index.html"), "w").write(src.replace("</head>", phead, 1).replace("<title>FLB Agent Hub</title>", "<title>Player profile · PioneersBasket</title>", 1))
 cfg = os.path.join(ag, "config.js")
 if not os.path.exists(cfg):
     open(cfg, "w").write('// Fill in from Supabase: Project Settings > API (the "anon public" key is safe to publish).\n'
                          'window.PB_CONFIG = { supabaseUrl: "", supabaseAnonKey: "" };\n')
+# encrypt every data file served under /agents (key pair: tools/hub_public_key.pem here, private key in Supabase)
+pem = os.path.join(web, "tools", "hub_public_key.pem")
+if os.path.exists(pem):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from encrypt_hub import encrypt_paths
+    n = encrypt_paths(pem, [os.path.join(ag, f) for f in ("data.json", "history.json", "schedule.json", "impact.json", "leagues.json", "leagues", "shots")])
+    print("encrypted", n, "files")
 # home page hero: every made three of the season (and counts), small file
 import json
 d = json.load(open(os.path.join(site, "data.json")))

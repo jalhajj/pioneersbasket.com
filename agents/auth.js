@@ -118,6 +118,27 @@
       save: async state => { const { error } = await sb.from("agent_state").upsert({ user_id: uid, state, updated_at: new Date().toISOString() }); if (error) throw error; },
     };
     if (prof.is_admin) window.HUB_ADMIN = adminView;
+    // data files are encrypted on the website: the key is only handed to approved agents (Supabase pb_hub_key)
+    let keyP = null;
+    const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const hubKey = () => keyP || (keyP = (async () => {
+      const { data, error } = await sb.rpc("pb_hub_key");
+      if (error || !data) { keyP = null; throw new Error("Your account cannot open the data. Sign in again."); }
+      return crypto.subtle.importKey("jwk", data, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"]);
+    })());
+    window.HUB_DECRYPT = async j => {
+      const priv = await hubKey();
+      const raw = await crypto.subtle.decrypt({ name: "RSA-OAEP" }, priv, b64(j.k));
+      const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+      const gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(j.iv) }, key, b64(j.d));
+      return JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+    };
+    // public share links: a frozen copy of one dossier or match report
+    window.HUB_SHARE = async (pid, kind, title, html) => {
+      const { data, error } = await sb.from("pb_shares").insert({ pid, kind, title: title.slice(0, 200), html }).select("id").single();
+      if (error) throw error;
+      return data.id;
+    };
     gate.remove();
     const who = document.getElementById("who"); if (who) who.textContent = prof.full_name || session.user.email;
     const nav = document.getElementById("nav");
