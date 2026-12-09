@@ -1,7 +1,7 @@
 {
  "leagues": {
   "gre": {
-   "scanned": "2965800-2967300",
+   "scanned": "2966500-2967300",
    "new_games": [],
    "games": 61,
    "build": "games 61 players 217 lines 1443 bytes 1755884",
@@ -11,10 +11,13 @@
    "impact": "players rated 211 rows 3581 league pts/100 107.7"
   },
   "qat": {
-   "scanned": "2965800-2967300",
-   "new_games": [],
-   "games": 31,
-   "build": "games 31 players 125 lines 670 bytes 733675",
+   "scanned": "2966500-2967300",
+   "new_games": [
+    "None Qatar Club 97-115 Al Rayyan (2882021)",
+    "None Al Khor 70-96 Al Arabi (2882022)"
+   ],
+   "games": 33,
+   "build": "games 33 players 128 lines 714 bytes 781841",
    "merged_spellings": [
     "Al Sadd #5: Elhadj Seydou = Ndoye Elhadj Seydou",
     "Al Sadd #7: Faisal Abuissa = Faisal Nabil Abuissa",
@@ -56,10 +59,10 @@
     "Al Ahli #3: Mahmoud Darwish = Mahmoud Luay Darwish",
     "Al Ahli #47: Filip Kraljevic = Filip Kraljevis"
    ],
-   "impact": "players rated 105 rows 1301 league pts/100 105.6"
+   "impact": "players rated 109 rows 1375 league pts/100 106.5"
   },
   "ksa": {
-   "scanned": "2965800-2967300",
+   "scanned": "2966500-2967300",
    "new_games": [],
    "games": 88,
    "build": "games 88 players 161 lines 2012 bytes 2152786",

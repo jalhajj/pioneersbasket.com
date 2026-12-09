@@ -1,11 +1,11 @@
 {
  "new_games": [
-  "R6 G1 Chabeb El Batroun 76-82 Central (2960959)"
+  "R6 G2 N.S.A 78-61 Hoops Men Club (2960958)"
  ],
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 26 players 144 lines 601 bytes 652643"
+  "games 27 players 144 lines 623 bytes 674690"
  ],
  "merged_spellings": [
   "Beirut #5: Omar Tabesh = Omar Tabsh",
@@ -17,10 +17,11 @@
   "Beirut #23: Michael Antonio Frazier = Michael Frazier",
   "Antonine #15: Alain Akiki = Allen Akiki",
   "Sagesse #7: Albert English = Albert James English",
-  "Atlas #20: Elias Sebaali = Elias Sebaaly"
+  "Atlas #20: Elias Sebaali = Elias Sebaaly",
+  "N.S.A #77: Marwan Ziade = Marwan Ziadeh"
  ],
  "unknown_status": [
   "Brian Lamar Bowen Ii (Chabeb El Batroun)"
  ],
- "impact": "players rated 355 rows 8757 league pts/100 109.4"
+ "impact": "players rated 355 rows 8801 league pts/100 109.3"
 }
