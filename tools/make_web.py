@@ -13,6 +13,10 @@ open(os.path.join(ag, "index.html"), "w").write(s)
 for f in ("data.json", "history.json", "schedule.json", "impact.json", "leagues.json", "pioneers.png", "league.png"):
     if os.path.exists(os.path.join(site, f)):
         shutil.copy(os.path.join(site, f), os.path.join(ag, f))
+# earlier FLB seasons' shot charts (build_shot_history.py, static): agents/shots/<season>.json
+if os.path.isdir(os.path.join(site, "shots")):
+    shutil.rmtree(os.path.join(ag, "shots"), ignore_errors=True)
+    shutil.copytree(os.path.join(site, "shots"), os.path.join(ag, "shots"))
 # other leagues (update_leagues.py): agents/leagues/<code>/data.json + impact.json
 if os.path.isdir(os.path.join(site, "leagues")):
     shutil.rmtree(os.path.join(ag, "leagues"), ignore_errors=True)

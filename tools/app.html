@@ -318,6 +318,18 @@ const pirL = l => l.dnp?NaN:l.pts+l.reb+l.ast+l.stl+l.blk+l.fd-(l.fga-l.fgm)-(l.
 function zone(x,y,is3){ const a=x*.28, c=y*.15, d=Math.hypot(a-1.575,c-7.5);
   if (is3) return a<2.99?"C3":"AB3"; if (d<1.25) return "RA"; if (a<5.8&&Math.abs(c-7.5)<2.45) return "PT"; return "MR"; }
 const ZN = {RA:"Restricted area",PT:"Paint (non-RA)",MR:"Mid-range",C3:"Corner 3",AB3:"Above-the-break 3"};
+/* ---------- earlier FLB seasons: history id, shot files ---------- */
+const PAST_SEASONS=["2016-17","2017-18","2018-19","2019-20","2020-21","2021-22","2022-23","2023-24","2024-25","2025-26"];
+const HH = () => (LGD.flb&&LGD.flb.H)||H;
+function hpid(pid){ if (lgOf(pid)==="flb") return pid; const L=(LGI().flb_link||{})[pid]; if (L!==undefined) return L||null;
+  const id=String(pid).split(":")[1]||""; return (HH().players||{})[id]?id:null; }   // same name in the Lebanese league = same player (press "Not him" otherwise)
+const SHH={}, SHD={};
+function loadShots(se){ return SHH[se]||(SHH[se]=fetch((window.PB_DATA_BASE||"")+"shots/"+se+".json").then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(d=>SHD[se]=d).catch(e=>{ delete SHH[se]; throw e; })); }
+const unpackShots = f => { const o=[]; for (let i=0;i+2<f.length;i+=3){ const v=f[i+2]; o.push([f[i]/10,f[i+1]/10,v&1,(v>>1)&1,(v>>2)&7,0,(v>>5)&1]); } return o; };
+function pastShotSeasons(pid){ const hp=hpid(pid); if (!hp) return [];
+  const ids=[hp,...(lgOf(pid)==="flb"?(P[pid].alt||[]):[])], hid=ST.hide[pid]||[], by={};
+  for (const id of ids) for (const r of (HH().players[id]||[])) if (PAST_SEASONS.includes(r[0]) && !hid.includes(r[0])) (by[r[0]]=by[r[0]]||new Set()).add(r[1]);
+  return Object.keys(by).sort().map(se=>({season:se, team:[...by[se]].join(" / "), ids})); }
 
 /* percentile pool: season, ≥2 games and ≥10 min per game */
 const PMET = [["Points","pts",s=>s.pg("pts"),"PTS"],["Rebounds","reb",s=>s.pg("reb"),"REB"],["Assists","ast",s=>s.pg("ast"),"AST"],["Steals","stl",s=>s.pg("stl"),"STL"],
@@ -489,13 +501,13 @@ const cxy = (x,y) => [(y*1.5).toFixed(1), (x*2.8).toFixed(1)]; // court % -> dm 
 
 /* ---------- hex shot chart ---------- */
 const HEXR=6.2;
-function hexSVG(shots){
+function hexSVG(shots,avgz=AVGZ){
   const w=Math.sqrt(3)*HEXR, vh=1.5*HEXR, bins=new Map();
   for (const sh of shots){ const [cx,cy]=cxy(sh[0],sh[1]).map(Number); let best=null,bd=1e9;
     const r0=Math.round(cy/vh); for (let r=r0-1;r<=r0+1;r++){ const off=(r&1)?w/2:0; const c0=Math.round((cx-off)/w);
       for (let c=c0-1;c<=c0+1;c++){ const hx=c*w+off, hy=r*vh, d=(hx-cx)**2+(hy-cy)**2; if(d<bd){bd=d;best=[r,c,hx,hy];} } }
     const k=best[0]+"_"+best[1]; const b=bins.get(k)||{x:best[2],y:best[3],m:0,a:0,exp:0}; b.m+=sh[2]; b.a++;
-    const z=AVGZ[zone(sh[0],sh[1],sh[3])]||[0,1]; b.exp+=z[0]/z[1]; bins.set(k,b); }
+    const z=avgz[zone(sh[0],sh[1],sh[3])]||[0,1]; b.exp+=z[0]/z[1]; bins.set(k,b); }
   const mx=Math.max(1,...[...bins.values()].map(b=>b.a));
   return [...bins.values()].sort((a,b)=>a.a-b.a).map(b=>{ const d=(b.m-b.exp)/b.a; const col=d>.05?"#16a34a":d<-.05?"#dc2626":"#f59e0b";
     const r=HEXR*(.42+.58*Math.sqrt(b.a/mx))*.96;
@@ -504,10 +516,10 @@ function hexSVG(shots){
 }
 
 /* ---------- player dossier ---------- */
-let PS = {sel:null, pool:"A", trend:"pts", chart:"shots", qf:0, pid:null, cmp:"", lu:"5", lus:"sec", hm:"ppg", sv:"hex", luG:"sel", luO:"", luT:"", luW:""};
+let PS = {sel:null, pool:"A", trend:"pts", chart:"shots", qf:0, ss:"cur", pid:null, cmp:"", lu:"5", lus:"sec", hm:"ppg", sv:"hex", luG:"sel", luO:"", luT:"", luW:""};
 function renderPlayer(pid){
   const p=P[pid], all=(BYP[pid]||[]); const played=all.filter(l=>!l.dnp);
-  if (PS.pid!==pid){ PS = {sel:new Set(played.map(l=>l.g)), pool:p.st==="F"?"F":p.st==="L"?"L":"A", trend:"pts", chart:"shots", qf:0, pid, cmp:"", lu:"5", lus:"sec", hm:"ppg", sv:"hex", luG:"sel", luO:"", luT:"", luW:""}; }
+  if (PS.pid!==pid){ PS = {sel:new Set(played.map(l=>l.g)), pool:p.st==="F"?"F":p.st==="L"?"L":"A", trend:"pts", chart:"shots", qf:0, ss:"cur", pid, cmp:"", lu:"5", lus:"sec", hm:"ppg", sv:"hex", luG:"sel", luO:"", luT:"", luW:""}; }
   const t=p.teams.at(-1), inR=ST.roster.includes(pid), fgc=lightTeam(t)?"#111":"#fff";
   app.innerHTML = `<section class="ph" style="background:${tc(t)};color:${fgc}"><span class="big">${esc(p.no)}</span>
    <div style="position:relative"><div style="font-weight:600;opacity:.85">${esc(p.teams.join(" → "))}</div><h1 style="font-size:clamp(40px,7vw,72px)">${esc(fullName(p))}</h1>
@@ -540,9 +552,19 @@ function body(pid){
   const typ=[["Fast break",s.fbp],["In the paint",s.pip],["Second chance",s.scp],["Off turnovers*",s.pot]];
   const pctRows = PMET.map(([nm,k,fn])=>{ const v=fn(s), q=pctile(v,k,PS.pool); const disp = (k==="ts"||k==="usg")?pc(v):f1(v);
     return `<div class="bar pct"><span>${nm}</span><span class="t"><i style="width:${isFinite(q)?Math.max(3,q*100):0}%"></i></span><span class="v">${isFinite(q)?Math.round(q*100):"–"}<span class="mut" style="font-weight:400"> · ${disp}</span></span></div>`; }).join("");
-  // zones
-  const zs={}; for (const l of ls) for (const sh of l.sh){ if (PS.qf && sh[4]!==PS.qf) continue; const k=zone(sh[0],sh[1],sh[3]); zs[k]=zs[k]||[0,0]; zs[k][0]+=sh[2]; zs[k][1]++; }
-  const ztab = Object.keys(ZN).map(k=>{ const [m,a]=zs[k]||[0,0], lg=AVGZ[k]||[0,1]; const d=a?(m/a-lg[0]/lg[1]):NaN;
+  // shots: this season's selected games, one earlier season, or every season together
+  const pastS=pastShotSeasons(pid); if (PS.ss!=="cur" && PS.ss!=="all" && !pastS.some(x=>x.season===PS.ss)) PS.ss="cur";
+  if (PS.ss==="all" && !pastS.length) PS.ss="cur";
+  let SH=ls.flatMap(l=>l.sh), ZA=AVGZ, shWait=false;
+  if (PS.ss!=="cur"){ const want=PS.ss==="all"?pastS:pastS.filter(x=>x.season===PS.ss), miss=want.filter(x=>!SHD[x.season]);
+    if (miss.length){ shWait=true; SH=[]; Promise.all(miss.map(x=>loadShots(x.season))).then(()=>{ if (PS.pid===pid) body(pid); }).catch(()=>{ PS.ss="cur"; if (PS.pid===pid) body(pid); }); }
+    else { const past=want.flatMap(x=>{ const id=x.ids.find(i=>SHD[x.season].p[i]); return id?unpackShots(SHD[x.season].p[id]):[]; });
+      const za={}; const add=z=>{ for (const k in z){ za[k]=za[k]||[0,0]; za[k][0]+=z[k][0]; za[k][1]+=z[k][1]; } };
+      want.forEach(x=>add(SHD[x.season].z||{})); if (PS.ss==="all") add(AVGZ);
+      SH=PS.ss==="all"?SH.concat(past):past; ZA=za; } }
+  const SHq=SH.filter(sh=>!PS.qf||sh[4]===PS.qf);
+  const zs={}; for (const sh of SHq){ const k=zone(sh[0],sh[1],sh[3]); zs[k]=zs[k]||[0,0]; zs[k][0]+=sh[2]; zs[k][1]++; }
+  const ztab = Object.keys(ZN).map(k=>{ const [m,a]=zs[k]||[0,0], lg=ZA[k]||[0,1]; const d=a?(m/a-lg[0]/lg[1]):NaN;
     return `<tr><td>${ZN[k]}</td><td>${m}/${a}</td><td>${a?pc(m/a):"–"}</td><td class="mut">${pc(lg[0]/lg[1])}</td><td style="color:${!isFinite(d)?"inherit":d>=0?"var(--made)":"#dc2626"}">${isFinite(d)?(d>=0?"+":"")+(d*100).toFixed(1):"–"}</td></tr>`; }).join("");
   // assists
   const at={}, ab={}; for (const l of ls){ for (const k in l.at) at[k]=(at[k]||0)+l.at[k]; for (const k in l.ab) ab[k]=(ab[k]||0)+l.ab[k]; }
@@ -561,13 +583,19 @@ function body(pid){
   <div class="row3">
    <div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><h2 style="margin:0">${PS.chart==="shots"?"Shot chart":"Assist chart"}</h2>
      <span class="seg"><button data-c="shots" aria-pressed="${PS.chart==="shots"}">Shots</button><button data-c="ast" aria-pressed="${PS.chart==="ast"}">Assists</button></span></div>
+     ${PS.chart==="shots"&&pastS.length?`<div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:8px"><span class="sm mut">Season</span>
+       <select id="ssel" aria-label="Season for the shot chart" style="min-height:36px;padding:4px 10px;font-size:14px">
+       <option value="cur" ${PS.ss==="cur"?"selected":""}>${esc(LGI().season)}${CUR!=="flb"?" · "+esc(LGI().short):""} (games selected above)</option>
+       <option value="all" ${PS.ss==="all"?"selected":""}>All seasons together (${pastS.length+1})</option>
+       ${pastS.slice().reverse().map(x=>`<option value="${x.season}" ${PS.ss===x.season?"selected":""}>${esc(x.season)} · ${esc(x.team)}</option>`).join("")}</select></div>`:""}
      ${PS.chart==="shots"?`<div class="quick" style="justify-content:center">${[0,1,2,3,4].map(q=>`<button class="btn" data-qf="${q}" style="${PS.qf===q?"background:var(--ink);color:var(--bg)":""}">${q?"Q"+q:"All quarters"}</button>`).join("")}
        <span class="seg"><button data-sv="hex" aria-pressed="${PS.sv==="hex"}">Hexagons</button><button data-sv="dots" aria-pressed="${PS.sv==="dots"}">Every shot</button></span></div>`:""}
-     ${courtSVG(PS.chart==="shots"? (PS.sv==="hex"? hexSVG(ls.flatMap(l=>l.sh).filter(sh=>!PS.qf||sh[4]===PS.qf)) : ls.flatMap(l=>l.sh).filter(sh=>!PS.qf||sh[4]===PS.qf).map(sh=>{const [x,y]=cxy(sh[0],sh[1]); return sh[2]?`<circle cx="${x}" cy="${y}" r="2.6" fill="var(--made)" stroke="#fff" stroke-width=".5"/>`:`<g stroke="var(--miss)" stroke-width="1.1"><line x1="${x-1.8}" y1="${y-1.8}" x2="${+x+1.8}" y2="${+y+1.8}"/><line x1="${+x+1.8}" y1="${y-1.8}" x2="${x-1.8}" y2="${+y+1.8}"/></g>`;}).join(""))
+     ${PS.chart==="shots"&&shWait?`<p class="mut" style="text-align:center;padding:40px 0">Loading earlier seasons…</p>`:courtSVG(PS.chart==="shots"? (PS.sv==="hex"? hexSVG(SHq,ZA) : SHq.map(sh=>{const [x,y]=cxy(sh[0],sh[1]); return sh[2]?`<circle cx="${x}" cy="${y}" r="2.6" fill="var(--made)" stroke="#fff" stroke-width=".5"/>`:`<g stroke="var(--miss)" stroke-width="1.1"><line x1="${x-1.8}" y1="${y-1.8}" x2="${+x+1.8}" y2="${+y+1.8}"/><line x1="${+x+1.8}" y1="${y-1.8}" x2="${x-1.8}" y2="${+y+1.8}"/></g>`;}).join(""))
        : ls.flatMap(l=>l.ash).map(a=>{const [x,y]=cxy(a[0],a[1]); return `<circle cx="${x}" cy="${y}" r="2.6" fill="var(--ast)" stroke="#fff" stroke-width=".5" opacity=".9"/>`;}).join("")+ls.flatMap(l=>l.sh).filter(sh=>sh[2]).map(sh=>{const [x,y]=cxy(sh[0],sh[1]); return `<circle cx="${x}" cy="${y}" r="3" fill="var(--made)" stroke="#fff" stroke-width=".5"/>`;}).join(""))}
      ${PS.chart==="shots"?(PS.sv==="hex"?`<div class="legend"><span><i style="background:#16a34a;border-radius:2px"></i>Above league average</span><span><i style="background:#f59e0b;border-radius:2px"></i>Around average (±5)</span><span><i style="background:#dc2626;border-radius:2px"></i>Below average</span><span>Bigger hexagon = more shots</span></div>`
        :`<div class="legend"><span><i style="background:var(--made)"></i>Made</span><span><i style="background:var(--miss)"></i>Missed</span></div>`)+`
-       <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Zone</th><th>FG</th><th>FG%</th><th>League</th><th>vs lg</th></tr></thead><tbody>${ztab}</tbody></table></div>`
+       <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Zone</th><th>FG</th><th>FG%</th><th>League</th><th>vs lg</th></tr></thead><tbody>${ztab}</tbody></table></div>
+       ${PS.ss!=="cur"&&!shWait?`<p class="note">${SHq.length} shots${PS.ss==="all"?` over ${pastS.length+1} seasons (${esc(LGI().season)}: games selected above)`:` in ${esc(PS.ss)}`}. League = ${CUR==="flb"||PS.ss!=="all"?"Lebanese league":"league"} average over the same season${PS.ss==="all"?"s":""}${CUR!=="flb"?"; earlier seasons are his Lebanese league seasons, matched by name":""}. The game filters above only change ${esc(LGI().season)}.</p>`:""}`
      :`<div class="legend"><span><i style="background:var(--made)"></i>His made shots (${s.fgm})</span><span><i style="background:var(--ast)"></i>Teammates' baskets he assisted (${ls.reduce((a,l)=>a+l.ash.length,0)} located)</span></div>
        <div class="row2" style="margin-top:12px"><div><h3>He assists</h3>${barList(at)}</div><div><h3>Assisted by</h3>${barList(ab)}<p class="sm mut">${fgmAll?Math.round(astd/fgmAll*100):0}% of his made baskets came from an assist.</p></div></div>`}
    </div>
@@ -618,7 +646,7 @@ function body(pid){
 
   <div class="card lu" id="luc" style="margin-top:16px">${luCard(pid,ls)}</div>
 
-  ${LGI().hist?`<div class="card hist" style="margin-top:16px" id="histc">${histCard(pid,season)}</div>`:""}
+  ${LGI().hist||hpid(pid)?`<div class="card hist" style="margin-top:16px" id="histc">${histCard(pid,season)}</div>`:""}
 
   <div class="card" style="margin-top:16px" id="fitc">${fitCard(pid)}</div>
 
@@ -641,13 +669,14 @@ function body(pid){
   // bindings
   document.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{ PS.chart=b.dataset.c; body(pid); }));
   document.querySelectorAll("[data-sv]").forEach(b=>b.addEventListener("click",()=>{ PS.sv=b.dataset.sv; body(pid); }));
+  $("#ssel")?.addEventListener("change",e=>{ PS.ss=e.target.value; body(pid); });
   document.querySelectorAll("[data-qf]").forEach(b=>b.addEventListener("click",()=>{ PS.qf=+b.dataset.qf; body(pid); }));
   document.querySelectorAll("[data-pool]").forEach(b=>b.addEventListener("click",()=>{ PS.pool=b.dataset.pool; body(pid); }));
   $("#tm").addEventListener("change",e=>{ PS.trend=e.target.value; drawTrend(pid); });
   picker($("#cmp"), POOL[PS.pool].map(x=>x.pid).filter(x=>x!==pid), PS.cmp, v=>{ PS.cmp=v; body(pid); }, {clear:true, label:"Compare with", ph:"Search a player to compare", first:ST.roster.filter(x=>x!==pid)});
   bindLu(pid,ls); bindReport(pid);
   document.querySelectorAll("[data-rep]").forEach(b=>b.addEventListener("click",()=>{ PS.rep=+b.dataset.rep; PS.repOpen=true; $("#mrc").outerHTML=reportCard(pid); bindReport(pid); $("#mrc").scrollIntoView({behavior:"smooth",block:"start"}); }));
-  if (LGI().hist) bindHist(pid,season);
+  if (LGI().hist||hpid(pid)) bindHist(pid,season);
   $("#fitc")?.addEventListener("click",e=>{ const b=e.target.closest("[data-fitl]"); if(!b) return; PS.fitL=b.dataset.fitl; $("#fitc").innerHTML=fitCard(pid); });
   $("#nt").addEventListener("input",e=>{ ST.notes[pid]=e.target.value; save(); });
   $("#cpc").addEventListener("click",async()=>{ const txt=ls.map(l=>`${G[l.g].label} ${l.h?"vs":"@"} ${l.op}${G[l.g].yt?" "+G[l.g].yt:""}\n`+l.mo.slice().sort((a,b)=>a[0]-b[0]||b[1].localeCompare(a[1])).map(m=>`  Q${m[0]} ${m[1]}  ${m[2]}  ${m[3]}`).join("\n")).join("\n\n");
@@ -1102,11 +1131,11 @@ const HK = ["season","team","gp","sec","pts","reb","ast","stl","blk","tov","fgm"
 function histRows(pid,season){
   const bySeason={};
   const seenRow=new Set();
-  for (const id of [pid,...(P[pid].alt||[])]) for (const r of (H.players[id]||[])){ const key=JSON.stringify(r); if (seenRow.has(key)) continue; seenRow.add(key); const o=Object.fromEntries(HK.map((k,i)=>[k,r[i]]));
+  const hp=hpid(pid); for (const id of hp?[hp,...(CUR==="flb"?(P[pid].alt||[]):[])]:[]) for (const r of (HH().players[id]||[])){ const key=JSON.stringify(r); if (seenRow.has(key)) continue; seenRow.add(key); const o=Object.fromEntries(HK.map((k,i)=>[k,r[i]]));
     const t=bySeason[o.season]; if(!t){ bySeason[o.season]=o; continue; }
     for (const k of HK.slice(2)) t[k]+=o[k]; if (!t.team.split(" / ").includes(o.team)) t.team+=" / "+o.team; }
   const rows=Object.values(bySeason).sort((a,b)=>a.season.localeCompare(b.season));
-  const p=P[pid]; rows.push({season:LGI().season,team:p.teams.join(" / "),cur:1,gp:season.gp,sec:season.sec,pts:season.pts,reb:season.reb,ast:season.ast,stl:season.stl,blk:season.blk,tov:season.tov,
+  const p=P[pid]; rows.push({season:LGI().season,team:p.teams.join(" / ")+(CUR==="flb"?"":` (${LGI().short})`),cur:1,gp:season.gp,sec:season.sec,pts:season.pts,reb:season.reb,ast:season.ast,stl:season.stl,blk:season.blk,tov:season.tov,
     fgm:season.fgm,fga:season.fga,m3:season.m3,a3:season.a3,ftm:season.ftm,fta:season.fta,orb:season.orb,drb:season.drb,pf:season.pf,fd:season.fd,blkr:season.blkr});
   for (const r of rows){ r.hid=!r.cur&&(ST.hide[pid]||[]).includes(r.season); const g=r.gp||NaN;
     r.ppg=r.pts/g; r.rpg=r.reb/g; r.apg=r.ast/g; r.mpg=r.sec/60/g; r.ts=r.pts/(2*(r.fga+.44*r.fta)); r.p3=r.m3/r.a3; r.fg=r.fgm/r.fga; r.ft=r.ftm/r.fta;
@@ -1123,7 +1152,7 @@ function histCard(pid,season){
    <div class="scroll"><table><thead><tr><th>Season</th><th>Team</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG%</th><th>3P%</th><th>FT%</th><th>TS%</th><th>PIR</th><th></th></tr></thead><tbody>
    ${rows.slice().reverse().map(r=>`<tr class="${r.cur?"cur":""} ${r.hid?"hid":""}"><td>${esc(r.season)}</td><td>${esc(r.team)}</td><td>${r.gp}</td><td>${f1(r.mpg)}</td><td>${f1(r.ppg)}</td><td>${f1(r.rpg)}</td><td>${f1(r.apg)}</td><td>${f1(r.stl/r.gp)}</td><td>${f1(r.blk/r.gp)}</td><td>${pc(r.fg)}</td><td>${pc(r.p3)}</td><td>${pc(r.ft)}</td><td>${pc(r.ts)}</td><td>${f1(r.pir)}</td>
      <td>${r.cur?"":`<button class="btn" data-hide="${esc(r.season)}" style="min-height:32px;padding:2px 10px;font-size:13px">${r.hid?"Show":"Not him"}</button>`}</td></tr>`).join("")}</tbody></table></div>
-   <p class="note">Per game, regular season and playoffs, Lebanese first division since 2016-17 (2019-20 stopped after 18 games). Past seasons are matched by name: press "Not him" to drop a season that belongs to a namesake. 2026-27 so far is highlighted.</p>`;
+   <p class="note">${CUR==="flb"?`Per game, regular season and playoffs, Lebanese first division since 2016-17 (2019-20 stopped after 18 games). Past seasons are matched by name: press "Not him" to drop a season that belongs to a namesake. 2026-27 so far is highlighted.`:`Earlier rows: his seasons in the Lebanese first division since 2016-17, matched by name (press "Not him" if one belongs to a namesake). Highlighted: ${esc(LGI().season)} in the ${esc(LGI().full)}.`}</p>`;
 }
 let histRO;
 function bindHist(pid,season){
