@@ -12,10 +12,7 @@
   },
   "qat": {
    "scanned": "2966500-2967300",
-   "new_games": [
-    "None Qatar Club 97-115 Al Rayyan (2882021)",
-    "None Al Khor 70-96 Al Arabi (2882022)"
-   ],
+   "new_games": [],
    "games": 33,
    "build": "games 33 players 128 lines 714 bytes 781841",
    "merged_spellings": [
@@ -75,12 +72,8 @@
    "impact": "players rated 156 rows 3451 league pts/100 99.7"
   },
   "nbl": {
-   "games": 83,
-   "build": "games 83 players 162 lines 2007 bytes 2384672",
-   "merged_spellings": [
-    ""
-   ],
-   "impact": "players rated 150 rows 5239 league pts/100 117.0"
+   "games": 85,
+   "build": "FAILED: k\", \"10:00:00\")) <= 300 and abs(margin_before) <= 5 and pno and tno in (1, 2):\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/pioneersbasket.com/pioneersbasket.com/tools/build_data.py\", line 24, in clock_sec\n    return int(p[0]) * 60 + int(p[1]) + (int(p[2]) / 100 if len(p) > 2 else 0)\n           ^^^^^^^^^\nValueError: invalid literal for int() with base 10: ''\n"
   }
  },
  "frontier": 2965300
