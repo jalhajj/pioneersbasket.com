@@ -1,12 +1,11 @@
 {
  "new_games": [
-  "R6 G3 Antonine 108-83 Atlas (2960960)",
-  "R6 G4 Homentmen 73-81 Riyadi (2960961)"
+  "R6 G5 Antranik Beirut 83-81 Beirut (2960957)"
  ],
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 29 players 144 lines 671 bytes 724757"
+  "games 30 players 144 lines 695 bytes 747718"
  ],
  "merged_spellings": [
   "Beirut #5: Omar Tabesh = Omar Tabsh",
@@ -24,5 +23,5 @@
  "unknown_status": [
   "Jason Soufan (Antonine)"
  ],
- "impact": "players rated 355 rows 8880 league pts/100 109.3"
+ "impact": "players rated 355 rows 8945 league pts/100 109.2"
 }

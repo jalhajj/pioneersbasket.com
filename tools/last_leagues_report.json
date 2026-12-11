@@ -72,8 +72,12 @@
    "impact": "players rated 156 rows 3451 league pts/100 99.7"
   },
   "nbl": {
-   "games": 85,
-   "build": "FAILED: k\", \"10:00:00\")) <= 300 and abs(margin_before) <= 5 and pno and tno in (1, 2):\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/pioneersbasket.com/pioneersbasket.com/tools/build_data.py\", line 24, in clock_sec\n    return int(p[0]) * 60 + int(p[1]) + (int(p[2]) / 100 if len(p) > 2 else 0)\n           ^^^^^^^^^\nValueError: invalid literal for int() with base 10: ''\n"
+   "games": 86,
+   "build": "games 86 players 162 lines 2076 bytes 2464054",
+   "merged_spellings": [
+    ""
+   ],
+   "impact": "players rated 151 rows 5405 league pts/100 117.0"
   }
  },
  "frontier": 2965300
