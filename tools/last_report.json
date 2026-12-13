@@ -1,9 +1,11 @@
 {
- "new_games": [],
+ "new_games": [
+  "R7 G1 Chabeb El Batroun 72-91 Sagesse (2960964)"
+ ],
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 30 players 144 lines 695 bytes 747718"
+  "games 31 players 145 lines 719 bytes 771277"
  ],
  "merged_spellings": [
   "Beirut #5: Omar Tabesh = Omar Tabsh",
@@ -19,7 +21,9 @@
   "N.S.A #77: Marwan Ziade = Marwan Ziadeh"
  ],
  "unknown_status": [
+  "Ajdin Penava (Sagesse)",
+  "Aziz Abdel Massih (Sagesse)",
   "Jason Soufan (Antonine)"
  ],
- "impact": "players rated 355 rows 8945 league pts/100 109.2"
+ "impact": "players rated 356 rows 8993 league pts/100 109.1"
 }
