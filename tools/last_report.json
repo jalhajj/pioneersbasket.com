@@ -1,11 +1,11 @@
 {
  "new_games": [
-  "R7 G2 Beirut 87-89 Central (2960962)"
+  "R7 G3 Riyadi 106-83 Antranik Beirut (2960966)"
  ],
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 32 players 145 lines 742 bytes 794468"
+  "games 33 players 145 lines 766 bytes 823760"
  ],
  "merged_spellings": [
   "Beirut #5: Omar Tabesh = Omar Tabsh",
@@ -25,5 +25,5 @@
   "Aziz Abdel Massih (Sagesse)",
   "Jason Soufan (Antonine)"
  ],
- "impact": "players rated 356 rows 9050 league pts/100 109.2"
+ "impact": "players rated 356 rows 9100 league pts/100 109.2"
 }
