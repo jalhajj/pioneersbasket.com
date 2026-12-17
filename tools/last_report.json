@@ -1,11 +1,11 @@
 {
  "new_games": [
-  "R7 G4 Homenetmen 64-69 Hoops Men Club (2960963)"
+  "R7 G5 N.S.A 103-92 Antonine (2960967)"
  ],
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 34 players 146 lines 790 bytes 847710"
+  "games 35 players 146 lines 814 bytes 870875"
  ],
  "merged_spellings": [
   "Beirut #5: Omar Tabesh = Omar Tabsh",
@@ -26,5 +26,5 @@
   "Chatton Bryon Freeman (Hoops Men Club)",
   "Jason Soufan (Antonine)"
  ],
- "impact": "players rated 357 rows 9145 league pts/100 109.0"
+ "impact": "players rated 357 rows 9179 league pts/100 109.2"
 }
