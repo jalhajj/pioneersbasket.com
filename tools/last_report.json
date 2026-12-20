@@ -1,12 +1,12 @@
 {
  "new_games": [
-  "R8 G2 Central 123-108 Antranik Beirut (2960968)",
-  "R8 G3 Hoops Men Club 89-94 Riyadi (2960965)"
+  "R8 G4 Antonine 82-65 Homentmen (2960971)",
+  "R8 G5 Beirut 98-96 Sagesse (2960969)"
  ],
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 38 players 146 lines 885 bytes 945098"
+  "games 40 players 147 lines 932 bytes 997379"
  ],
  "merged_spellings": [
   "Beirut #5: Omar Tabesh = Omar Tabsh",
@@ -23,10 +23,12 @@
  ],
  "unknown_status": [
   "Ajdin Penava (Sagesse)",
+  "Aref Osman (Beirut)",
   "Aziz Abdel Massih (Sagesse)",
   "Chatton Bryon Freeman (Hoops Men Club)",
   "Jason Soufan (Antonine)",
-  "Marvin Sarkis (Central)"
+  "Marvin Sarkis (Central)",
+  "Tarazarien White (Sagesse)"
  ],
- "impact": "players rated 357 rows 9331 league pts/100 109.4"
+ "impact": "players rated 359 rows 9445 league pts/100 109.2"
 }
