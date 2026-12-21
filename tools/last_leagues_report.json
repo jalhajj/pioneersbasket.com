@@ -1,7 +1,7 @@
 {
  "leagues": {
   "gre": {
-   "scanned": "2969800-2971200",
+   "scanned": "2970400-2971700",
    "new_games": [],
    "games": 61,
    "build": "games 61 players 217 lines 1443 bytes 1755884",
@@ -11,11 +11,8 @@
    "impact": "players rated 211 rows 3581 league pts/100 107.7"
   },
   "qat": {
-   "scanned": "2969800-2971200",
-   "new_games": [
-    "None Al Rayyan 104-69 Al Wakrah (2882008)",
-    "None Al Sadd 92-64 Al Ahli (2882009)"
-   ],
+   "scanned": "2970400-2971700",
+   "new_games": [],
    "games": 35,
    "build": "games 35 players 130 lines 759 bytes 831717",
    "merged_spellings": [
@@ -63,7 +60,7 @@
    "impact": "players rated 114 rows 1451 league pts/100 106.6"
   },
   "ksa": {
-   "scanned": "2969800-2971200",
+   "scanned": "2970400-2971700",
    "new_games": [],
    "games": 88,
    "build": "games 88 players 161 lines 2012 bytes 2152786",
@@ -76,13 +73,9 @@
    "impact": "players rated 156 rows 3451 league pts/100 99.7"
   },
   "nbl": {
-   "games": 94,
-   "build": "games 94 players 162 lines 2261 bytes 2693995",
-   "merged_spellings": [
-    ""
-   ],
-   "impact": "players rated 152 rows 5924 league pts/100 116.9"
+   "games": 96,
+   "build": "FAILED: k\", \"10:00:00\")) <= 300 and abs(margin_before) <= 5 and pno and tno in (1, 2):\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/pioneersbasket.com/pioneersbasket.com/tools/build_data.py\", line 24, in clock_sec\n    return int(p[0]) * 60 + int(p[1]) + (int(p[2]) / 100 if len(p) > 2 else 0)\n           ^^^^^^^^^\nValueError: invalid literal for int() with base 10: ''\n"
   }
  },
- "frontier": 2969200
+ "frontier": 2969700
 }
