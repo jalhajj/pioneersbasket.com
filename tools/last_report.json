@@ -1,11 +1,11 @@
 {
  "new_games": [
-  "R9 G1 N.S.A 84-80 Chabeb El Batroun (2960974)"
+  "R9 G2 Riyadi 110-81 Central (2960972)"
  ],
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 41 players 147 lines 956 bytes 1018483"
+  "games 42 players 147 lines 979 bytes 1042391"
  ],
  "merged_spellings": [
   "Beirut #5: Omar Tabesh = Omar Tabsh",
@@ -29,5 +29,5 @@
   "Marvin Sarkis (Central)",
   "Tarazarien White (Sagesse)"
  ],
- "impact": "players rated 359 rows 9473 league pts/100 109.2"
+ "impact": "players rated 359 rows 9523 league pts/100 109.3"
 }

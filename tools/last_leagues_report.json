@@ -12,9 +12,7 @@
   },
   "qat": {
    "scanned": "2971400-2972200",
-   "new_games": [
-    "None Al Ahli 106-73 Al Khor (2963304)"
-   ],
+   "new_games": [],
    "games": 37,
    "build": "games 37 players 134 lines 807 bytes 881567",
    "merged_spellings": [
@@ -75,12 +73,12 @@
    "impact": "players rated 156 rows 3451 league pts/100 99.7"
   },
   "nbl": {
-   "games": 98,
-   "build": "games 98 players 163 lines 2355 bytes 2803323",
+   "games": 99,
+   "build": "games 99 players 163 lines 2380 bytes 2830950",
    "merged_spellings": [
     ""
    ],
-   "impact": "players rated 154 rows 6197 league pts/100 117.1"
+   "impact": "players rated 154 rows 6267 league pts/100 117.0"
   }
  },
  "frontier": 2970200
