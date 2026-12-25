@@ -12,15 +12,19 @@
   },
   "qat": {
    "scanned": "2971400-2972200",
-   "new_games": [],
-   "games": 37,
-   "build": "games 37 players 134 lines 807 bytes 881567",
+   "new_games": [
+    "None Al Wakrah 57-71 Al Shamal (2963305)",
+    "None Al Rayyan 107-98 Qatar Club (2963306)"
+   ],
+   "games": 39,
+   "build": "games 39 players 139 lines 852 bytes 927208",
    "merged_spellings": [
     "Al Sadd #5: Elhadj Seydou = Ndoye Elhadj Seydou",
     "Al Sadd #7: Faisal Abuissa = Faisal Nabil Abuissa",
     "Al Sadd #12: Tameem Abuissa = Tameem Ashraf Abuissa",
     "Al Sadd #14: Mohammed Abbasher = Mohammed H Z Abbasher",
     "Al Sadd #24: Owen Amah = Owen Ikenna Amah",
+    "Qatar Club #1: Siegfried R Reid = Siegfried Rico Reid",
     "Qatar Club #7: Mohammed Yousef Mohammed = Mohd Yousuf Mohmmed",
     "Qatar Club #9: Kolako Amadou Konate = Kolako Konate",
     "Al Ahli #5: Mashal Abdullah = Mashal Dawood Abdullah",
@@ -38,6 +42,7 @@
     "Al Wakrah #7: Mohammed Al Sulaiti = Mohammed Mubarak Al-Sulaiti",
     "Al Wakrah #12: Mame Ndour = Mame Souleye Ndour",
     "Al Wakrah #15: Mubarak Jama = Mubarak Rashid Jama",
+    "Al Wakrah #91: Waleed Hajar = Walid Hajar",
     "Al Wakrah #91: Youssef Ayman Badr = Youssef Bader",
     "Al Shamal #1: Mohamed Hassan = Mohamed Hassan Mohamed",
     "Al Shamal #13: Alioune Ndoye = Alioune Sy Badara Ndoye",
@@ -57,7 +62,7 @@
     "Al Ahli #47: Filip Kraljevic = Filip Kraljevis",
     "Al Sadd #25: Mohamed S Rizan = Mohamed Shahee Rizan"
    ],
-   "impact": "players rated 116 rows 1530 league pts/100 106.2"
+   "impact": "players rated 118 rows 1617 league pts/100 106.2"
   },
   "ksa": {
    "scanned": "2971400-2972200",
@@ -73,12 +78,12 @@
    "impact": "players rated 156 rows 3451 league pts/100 99.7"
   },
   "nbl": {
-   "games": 99,
-   "build": "games 99 players 163 lines 2380 bytes 2830950",
+   "games": 100,
+   "build": "games 100 players 163 lines 2403 bytes 2856170",
    "merged_spellings": [
     ""
    ],
-   "impact": "players rated 154 rows 6267 league pts/100 117.0"
+   "impact": "players rated 154 rows 6324 league pts/100 117.1"
   }
  },
  "frontier": 2970200
