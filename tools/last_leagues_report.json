@@ -12,10 +12,7 @@
   },
   "qat": {
    "scanned": "2971400-2972200",
-   "new_games": [
-    "None Al Wakrah 57-71 Al Shamal (2963305)",
-    "None Al Rayyan 107-98 Qatar Club (2963306)"
-   ],
+   "new_games": [],
    "games": 39,
    "build": "games 39 players 139 lines 852 bytes 927208",
    "merged_spellings": [
@@ -78,12 +75,12 @@
    "impact": "players rated 156 rows 3451 league pts/100 99.7"
   },
   "nbl": {
-   "games": 100,
-   "build": "games 100 players 163 lines 2403 bytes 2856170",
+   "games": 101,
+   "build": "games 101 players 163 lines 2426 bytes 2881673",
    "merged_spellings": [
     ""
    ],
-   "impact": "players rated 154 rows 6324 league pts/100 117.1"
+   "impact": "players rated 154 rows 6374 league pts/100 117.2"
   }
  },
  "frontier": 2970200
