@@ -1,15 +1,19 @@
 {
- "new_games": [],
+ "new_games": [
+  "R9 G3 Beirut 74-77 Atlas (2960973)",
+  "R9 G4 Antranik Beirut 102-79 Sagesse (2960976)"
+ ],
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 42 players 147 lines 979 bytes 1042391"
+  "games 44 players 148 lines 1027 bytes 1093898"
  ],
  "merged_spellings": [
   "Beirut #5: Omar Tabesh = Omar Tabsh",
   "Chabeb El Batroun #33: Alex Alia = Alex El Alya",
   "Antonine #5: Rayan El Khoury = Rayan Khoury",
   "Antonine #13: Wadih Saoud = Wadih Souaed",
+  "Sagesse #2: Tarazarian White = Tarazarien White",
   "Atlas #3: Karl Licha El Khoury = Karl Lichaa El Khoury",
   "Atlas #55: Georges Choueiry = Georges El Choueiry",
   "Beirut #23: Michael Antonio Frazier = Michael Frazier",
@@ -24,8 +28,10 @@
   "Aziz Abdel Massih (Sagesse)",
   "Chatton Bryon Freeman (Hoops Men Club)",
   "Jason Soufan (Antonine)",
+  "Louay Salha (Sagesse)",
   "Marvin Sarkis (Central)",
+  "Phillip Edward Greene (Beirut)",
   "Tarazarien White (Sagesse)"
  ],
- "impact": "players rated 359 rows 9523 league pts/100 109.3"
+ "impact": "players rated 360 rows 9630 league pts/100 109.2"
 }
