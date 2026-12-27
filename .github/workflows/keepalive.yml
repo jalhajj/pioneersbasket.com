@@ -1,7 +1,7 @@
-name: Keep the database awake
+name: Keep the databases awake
 # Supabase pauses free databases that get too little use over a week.
-# Four times a day this makes a few harmless read-only requests, so the Agent Hub stays up.
-# If the database stops answering, the run fails and GitHub emails the owner.
+# Four times a day this makes a few harmless read-only requests, so the Agent Hub and Courtside stay up.
+# If a database stops answering, the run fails and GitHub emails the owner.
 on:
   schedule:
     - cron: "23 4,10,16,22 * * *"
@@ -28,5 +28,14 @@ jobs:
               -X POST "$URL/rest/v1/rpc/pb_get_share" \
               -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
               -d '{"sid":"keepalive-check"}'
+            sleep 5
+          done
+      - name: Courtside database
+        if: ${{ !cancelled() }}   # still runs when the check above fails
+        run: |
+          # public check address: reads one row name and only ever answers "ok"
+          for i in 1 2 3; do
+            curl -sS --fail-with-body --retry 3 --retry-delay 10 --max-time 30 -w "\nrequest $i: HTTP %{http_code}\n" \
+              "https://ukapddemcwaefaxbyazb.supabase.co/functions/v1/keepalive"
             sleep 5
           done
