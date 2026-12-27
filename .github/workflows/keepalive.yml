@@ -1,0 +1,32 @@
+name: Keep the database awake
+# Supabase pauses free databases that get too little use over a week.
+# Four times a day this makes a few harmless read-only requests, so the Agent Hub stays up.
+# If the database stops answering, the run fails and GitHub emails the owner.
+on:
+  schedule:
+    - cron: "23 4,10,16,22 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: agents/config.js
+          sparse-checkout-cone-mode: false
+      - name: Agent Hub database
+        run: |
+          # the public website key, already served to every visitor
+          URL=$(sed -nE 's/.*supabaseUrl: *"([^"]+)".*/\1/p' agents/config.js)
+          KEY=$(sed -nE 's/.*supabaseAnonKey: *"([^"]+)".*/\1/p' agents/config.js)
+          for i in 1 2 3; do
+            # looks up a share link that does not exist: a real database read that returns nothing
+            curl -sS --fail-with-body --retry 3 --retry-delay 10 --max-time 30 -o /dev/null -w "request $i: HTTP %{http_code}\n" \
+              -X POST "$URL/rest/v1/rpc/pb_get_share" \
+              -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+              -d '{"sid":"keepalive-check"}'
+            sleep 5
+          done
