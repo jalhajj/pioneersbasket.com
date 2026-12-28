@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLB forecast · PioneersBasket</title>
+<meta name="description" content="Win chance and projected score for every Lebanese basketball league game, and how often the forecasts are right.">
+<meta property="og:title" content="FLB forecast · PioneersBasket">
+<meta property="og:description" content="Win chance and projected score for every Lebanese basketball league game.">
+<link rel="icon" href="/assets/pioneers-mark.png">
+<link rel="canonical" href="https://pioneersbasket.com/forecast/">
+<style>
+@font-face{font-family:Saira;font-weight:500;src:url(fonts/saira-500.woff2)}
+@font-face{font-family:Saira;font-weight:600;src:url(fonts/saira-600.woff2)}
+@font-face{font-family:Saira;font-weight:700;src:url(fonts/saira-700.woff2)}
+@font-face{font-family:Saira;font-weight:800;src:url(fonts/saira-800.woff2)}
+:root{color-scheme:dark;--bg:#041716;--pan:#0b2a29;--line:#1f4f4c;--ink:#f3f5f4;--mut:#9fb8b6;--sig:#00f5f0;--quiet:#3c7a77}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.45 Saira,"Arial Narrow",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(36px,6vw,60px);line-height:1;font-weight:800;margin:0;text-wrap:balance}h2{font-size:clamp(27px,3.6vw,36px);line-height:1.05;font-weight:800;margin:0 0 6px}h3{font-size:21px;line-height:1.1;font-weight:700;margin:0}
+p{margin:0;max-width:66ch}a{color:inherit}.mut{color:var(--mut)}.wrap{max-width:1180px;margin:auto;padding-inline:max(16px,4vw)}section{padding-block:clamp(26px,4vw,48px)}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}[hidden]{display:none!important}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding-top:14px}header img{width:min(290px,72vw);height:auto;display:block}
+nav{display:flex;gap:4px;margin-inline:-10px}nav a{padding:0 10px;min-height:44px;display:flex;align-items:center;text-decoration:none;font-weight:600;color:var(--mut);border-bottom:4px solid transparent}nav a[aria-current]{color:var(--ink);border-color:var(--sig)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="/" aria-label="PioneersBasket, home"><img src="pioneers.png" alt="PioneersBasket" width="900" height="92"></a><nav aria-label="Sections"><a href="#games">Games</a><a href="#teams">Teams</a><a href="#record">Record</a><a href="#method">Method</a></nav></div></header>
+<main>
+<style>
+.hero{display:grid;gap:14px}.hero svg,.tm svg{width:100%;display:block}svg text{font-family:Saira,"Arial Narrow",sans-serif;font-weight:600;font-size:15px;fill:var(--mut)}
+.day{display:grid;gap:6px;margin-top:20px}.day>h3{padding-bottom:7px;border-bottom:4px solid var(--sig);display:flex;justify-content:space-between;gap:12px}.day>h3 span{font-weight:600;color:var(--mut);font-size:17px}
+.g{background:var(--pan)}.g summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:104px minmax(0,1fr) 250px;gap:6px 22px;align-items:center;padding:12px 16px}.g summary::-webkit-details-marker{display:none}
+.g summary:hover{background:#0f3533}.tt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;font-size:21px;font-weight:700;line-height:1.2}.tt b{font-size:24px;font-weight:800;text-align:right}.tt .lo{color:var(--mut)}
+.sw{display:inline-block;width:12px;height:12px;border:1.5px solid var(--ink);margin-right:9px;vertical-align:0}
+.pb{display:grid;gap:5px;font-weight:600;font-size:16px}.pb div{display:flex;justify-content:space-between}.pb i{display:flex;height:12px;background:var(--quiet)}.pb i u{background:var(--sig);display:block}
+.pb .f{color:var(--sig);font-weight:700}.why{padding:4px 16px 16px;display:grid;gap:6px;border-top:1px solid var(--line);font-size:17px}.why p{padding-top:8px}
+.when{font-weight:600;color:var(--mut);font-size:16px;line-height:1.25}.when b{color:var(--ink);font-size:18px;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}.pick button{font:600 17px Saira,"Arial Narrow",sans-serif;color:var(--ink);background:var(--pan);border:0;min-width:46px;min-height:44px;padding:0 12px;cursor:pointer}.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:700px){.g summary{grid-template-columns:minmax(0,1fr);padding:12px}.when b{display:inline;margin-right:8px}}
+</style>
+<div id="v-games">
+<section class="wrap hero"><h1 id="head">Every FLB game, forecast and graded</h1><p class="mut" id="sub"></p><svg id="race" role="img" aria-label="Rating of each team after every round"></svg></section>
+<section class="wrap"><h2>Next games</h2><p class="mut">Win chance and projected score. Beirut time. Tap a game to see why.</p><div id="next"></div></section>
+<section class="wrap"><h2 id="doneh">Played this season</h2><p class="mut" id="donep"></p><div class="pick" id="rounds" role="group" aria-label="Round"></div><div id="past"></div></section>
+</div>
+<style>
+table{border-collapse:collapse;width:100%}th{font-weight:600;color:var(--mut);font-size:16px;line-height:1.15;text-align:right;vertical-align:bottom;padding:8px 10px;border-bottom:4px solid var(--sig)}td{padding:0 10px;height:50px;text-align:right;border-bottom:1px solid var(--line);font-weight:600;font-size:19px}
+th:first-child,td:first-child{text-align:left}td a{text-decoration:none;font-weight:700;display:flex;align-items:center;min-height:44px}td a:hover{text-decoration:underline}tr.on td{background:var(--sig);color:#041716}tr.on .sw{border-color:#041716}
+@media(max-width:600px){td{font-size:16px;padding:0 4px}th{font-size:14px;padding:6px 4px}.sw{width:10px;height:10px;margin-right:6px}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 48px}.note{margin-top:14px;font-size:17px;color:var(--mut)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:18px 24px;margin-top:20px}.nums div{border-top:1px solid var(--line);padding-top:8px;color:var(--mut);line-height:1.2}.nums b{display:block;font-size:44px;font-weight:800;line-height:1;color:var(--ink);margin-bottom:5px}
+.bars{display:grid;gap:8px;margin-top:16px}.bars>div{display:grid;grid-template-columns:var(--l,150px) minmax(0,1fr) 58px;gap:12px;align-items:center;font-weight:600}.bars i{display:block;height:26px;background:var(--quiet)}.bars i.on{background:var(--sig)}.bars b{text-align:right;font-size:20px;font-weight:800}
+</style>
+<div id="v-teams" hidden><section class="wrap"><h1 id="th">Team ratings and projected table</h1><p class="mut" id="ts" style="margin-top:12px"></p><table id="tab" style="margin-top:20px"></table><p class="note">Rating: points better or worse than an average FLB team on a neutral court. Gaps under about 4 points are too small to call. Final wins, 1st, top 3 and top 7 come from 20,000 simulations of the remaining home-and-away games; teams level on wins are split by point difference. The top 3 go straight to the Final 5, and places 4 to 7 play for the last two spots.</p></section></div>
+<div id="v-team" hidden></div>
+<style>
+.up{display:grid;margin-top:14px}.up div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:10px 0;border-bottom:1px solid var(--line)}.up b{font-size:20px;font-weight:700}.up .n{font-size:28px;font-weight:800;grid-row:span 2;align-self:center}
+.prose{display:grid;gap:26px;max-width:760px}.prose h2{font-size:27px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:16px}
+</style>
+<div id="v-record" hidden><section class="wrap"><h1 id="rh"></h1><p class="mut" style="margin-top:12px" id="rs"></p><div class="bars" id="base" style="--l:min(42vw,250px)"></div><p class="note" id="basen"></p></section>
+<section class="wrap two"><div><h2>When it says 80%, does it happen?</h2><p class="mut">Forecasts grouped by how sure the model was, and how often its pick won.</p><div class="bars" id="cal" style="--l:132px"></div></div><div><h2>Season by season</h2><p class="mut">Share of winners picked.</p><div class="bars" id="seas" style="--l:132px"></div></div></section>
+<section class="wrap"><h2>Biggest surprises since 2022-23</h2><p class="mut">Winners the model gave the least chance.</p><div class="up" id="ups"></div></section></div>
+<div id="v-method" hidden><section class="wrap prose"><h1>How the forecast works</h1>
+<div><h2>One rating per team</h2><p>Every team has a rating in points. After each game it moves up or down by how much the result beat or missed the forecast. An early-season result moves it more, because the model knows less. A win by 40 does not count double a win by 20.</p></div>
+<div><h2>From ratings to a game</h2><p id="mex"></p></div>
+<div><h2>New season, new squad</h2><p>A club keeps about 70% of last season's rating and the model starts out unsure, so the first rounds can correct it quickly. New and returning clubs start near the league average.</p></div>
+<div><h2>What counts as a graded forecast</h2><p id="mgr"></p></div>
+<div><h2>What it does not know</h2><p>Injuries, a new foreign player, suspensions, a coach's change or a game without fans. It sees scores only. When a team changes a foreigner on Friday, Saturday's forecast still describes the old team.</p></div>
+<div><h2>Left out</h2><p id="mex2"></p></div></section></div>
+</main>
+<footer><div class="wrap" style="padding-block:20px"><p id="foot"></p></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),pc=p=>Math.round(p*100),sg=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1);
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dy=d=>{const t=new Date(d+'T12:00Z');return WD[t.getUTCDay()]+' '+t.getUTCDate()+' '+MO[t.getUTCMonth()]},dyy=d=>dy(d).slice(4)+' '+d.slice(0,4);
+// a favourite never reads as 0% or 100%
+const cl=p=>Math.min(99,Math.max(1,pc(p))),odds=p=>p===0?'–':p<.01?'<1%':p>.99?(p===1?'✓':'>99%'):pc(p)+'%';
+let D,T,all,curRound;
+const sc=g=>{let a=Math.round(g.ph),b=Math.round(g.pa);if(a===b)g.p>=.5?b--:a--;return[a,b]};
+const nm=i=>T[i].name,sw=i=>`<span class="sw" style="background:${E(T[i].color)}"></span>`,won=g=>g.hs>g.as_,hit=g=>(g.p>.5)===won(g);
+function meet(g){const a=nm(g.h),b=nm(g.a);return all.filter(x=>x.d<g.d&&(x.h===a&&x.a===b||x.h===b&&x.a===a)).slice(-4).reverse()}
+function why(g){
+  const f=g.m>0?g.h:g.a,gap=g.rh-g.ra,L=meet(g);
+  let s=`<p>${E(nm(g.h))} rate ${sg(g.rh)}, ${E(nm(g.a))} ${sg(g.ra)}. Home court adds ${g.hca.toFixed(1)} for ${E(nm(g.h))}. Together: ${E(nm(f))} by ${Math.abs(g.m).toFixed(1)}.</p>`;
+  if(L.length)s+=`<p class="mut">Last meetings: ${L.map(x=>`${E(x.h)} ${x.hs}–${x.as} ${E(x.a)} (${dyy(x.d)})`).join('; ')}.</p>`;
+  if(g.yt&&/^[\w-]{9,15}$/.test(g.yt))s+=`<p><a href="https://www.youtube.com/watch?v=${g.yt}">Watch the game on YouTube</a></p>`;
+  return s}
+function game(g){
+  const done=g.hs!=null,hf=g.p>=.5,ph=cl(g.p),w=done&&won(g),late=!done&&Date.now()>Date.parse(g.u);
+  const s=(t,ls)=>`<span class="${ls?'lo':''}">${sw(t)}${E(nm(t))}</span>`;
+  return `<details class="g"><summary><span class="when">${done?`<b>${hit(g)?'✓ Right':'✗ Missed'}</b>${dy(g.d)}`:late?`<b>${E(g.t)}</b>Result pending`:`<b>${E(g.t)}</b>${E(g.venue)}`}</span>
+  <span class="tt">${s(g.h,done&&!w)}<b class="${done&&!w?'lo':''}">${done?g.hs:sc(g)[0]}</b>${s(g.a,done&&w)}<b class="${done&&w?'lo':''}">${done?g.as_:sc(g)[1]}</b></span>
+  <span class="pb"><div><span class="${hf?'f':''}">${ph}%</span><span class="${hf?'':'f'}">${100-ph}%</span></div><i>${hf?`<u style="width:${ph}%"></u>`:`<u style="width:${100-ph}%;margin-left:auto"></u>`}</i><div class="mut"><span>${E(nm(g.h))}</span><span>${E(nm(g.a))}</span></div>${done?`<div class="mut"><span>Forecast ${sc(g).join('–')}</span></div>`:''}</span></summary><div class="why">${why(g)}</div></details>`}
+function days(L,h){const m=new Map();for(const g of L)m.has(g.d)?m.get(g.d).push(g):m.set(g.d,[g]);return[...m].map(([d,x])=>`<div class="day"><h3>${dy(d)}<span>${h(x)}</span></h3>${x.map(game).join('')}</div>`).join('')}
+function chart(el,hi){
+  const W=el.clientWidth;if(!W)return;const H=W<600?390:440,R=W<600?116:150,L=34,t=12,b=30,n=D.line.length-1,v=D.line.flatMap(o=>Object.values(o)),mx=Math.ceil(Math.max(...v)/5)*5,mn=Math.floor(Math.min(...v)/5)*5;
+  const X=i=>L+i*(W-L-R)/n,Y=y=>t+(mx-y)*(H-t-b)/(mx-mn);let s='';
+  for(let y=mn;y<=mx;y+=5)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)" ${y?'stroke-dasharray="3 5"':'stroke-width="2"'}/><text x="${L-8}" y="${Y(y)+5}" text-anchor="end">${y>0?'+':y<0?'−':''}${Math.abs(y)}</text>`;
+  D.rounds.forEach((r,i)=>{if(W>600||i%2===0)s+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i?'middle':'start'}">${i?'R'+r:'Start'}</text>`});
+  const lab=D.teams.map(o=>({id:o.id,y:Y(D.line[n][o.id])})).sort((a,b)=>a.y-b.y);
+  for(let k=0;k<60;k++)for(let i=1;i<lab.length;i++){const q=18-(lab[i].y-lab[i-1].y);if(q>0){lab[i].y+=q/2;lab[i-1].y-=q/2}}
+  const o=lab.map(l=>l.id).sort((a,b)=>(a===hi)-(b===hi));
+  for(const id of o){const c=id===hi,l=lab.find(z=>z.id===id),e=Y(D.line[n][id]);
+    s+=`<polyline fill="none" stroke="${c?'var(--sig)':'var(--quiet)'}" stroke-width="${c?5:2}" stroke-linejoin="round" points="${D.line.map((z,i)=>X(i)+','+Y(z[id])).join(' ')}"/><line x1="${W-R}" x2="${W-R+12}" y1="${e}" y2="${l.y}" stroke="${c?'var(--sig)':'var(--quiet)'}"/><text x="${W-R+16}" y="${l.y+5}" style="${c?'fill:var(--sig);font-weight:800;font-size:18px':''}">${E(nm(id))} ${sg(D.line[n][id])}</text>`}
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.style.height=H+'px';el.innerHTML=s}
+function round(r){curRound=r;const L=D.games.filter(g=>g.hs!=null&&g.r===r);$('past').innerHTML=days(L,x=>`${x.filter(hit).length} of ${x.length} right`);for(const b of $('rounds').children)b.setAttribute('aria-pressed',+b.dataset.r===r)}
+function team(id){
+  const t=T[id],G=D.games.filter(g=>g.h===id||g.a===id),dn=G.filter(g=>g.hs!=null).reverse(),nx=G.filter(g=>g.hs==null),mx=Math.max(...t.rk),pl=D.teams.findIndex(x=>x.id===id)+1;
+  const hx=Math.max(...t.hist.map(h=>Math.abs(h[1])));
+  $('v-team').innerHTML=`<section class="wrap tm"><p><a href="#teams">All teams</a></p><h1 style="margin-top:8px">${sw(id)}${E(t.name)}</h1><div class="nums"><div><b>${t.w}–${t.l}</b>record</div><div><b>${sg(t.rating)}</b>rating, ${pl===1?'best':'number '+pl} of ${D.teams.length}</div><div><b>${sg(t.off)}</b>attack, points per game</div><div><b>${sg(t.dfn)}</b>defence, points per game</div><div><b>${Math.round(t.pw)}</b>final wins, likely ${t.lo} to ${t.hi}</div></div><svg id="tsvg" role="img" aria-label="Rating by round" style="margin-top:26px"></svg></section>
+  <section class="wrap two"><div><h2>Where they finish</h2><p class="mut">Chance of each place after the home-and-away phase.</p><div class="bars" style="--l:44px">${t.rk.map((p,i)=>`<div><span>${i+1}</span><i class="${p===mx?'on':''}" style="width:${100*p/mx}%"></i><b>${odds(p)}</b></div>`).join('')}</div></div>
+  <div><h2>Season by season</h2><p class="mut">Rating when each season ended, and games won.</p><table><tr><th>Season</th><th>Won</th><th>Rating</th></tr>${t.hist.slice().reverse().map(h=>`<tr><td>${E(h[0])}</td><td>${h[2]} of ${h[3]}</td><td>${sg(h[1])}</td></tr>`).join('')}</table></div></section>
+  ${nx.length?`<section class="wrap"><h2>Next games</h2>${days(nx,()=>'')}</section>`:''}<section class="wrap"><h2>Played</h2>${days(dn,()=>'')}</section>`;
+  chart($('tsvg'),id)}
+function route(){
+  let h=location.hash.slice(1),id=h.startsWith('team-')&&h.slice(5);if(id&&!T[id])h='games',id=null;if(!id&&!['games','teams','record','method'].includes(h))h='games';
+  for(const v of['games','teams','team','record','method'])$('v-'+v).hidden=v!==(id?'team':h);
+  for(const a of document.querySelectorAll('nav a'))a.getAttribute('href')==='#'+(id?'teams':h)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  if(id)team(id);else if(h==='games')chart($('race'),D.teams[0].id);scrollTo(0,0)}
+function start(d){
+  D=d;T=Object.fromEntries(D.teams.map(t=>[t.id,t]));
+  all=D.rec.map(x=>({s:x[0],d:x[1],r:x[2],h:x[3],a:x[4],hs:x[5],as:x[6],p:x[7]})).concat(D.games.filter(g=>g.hs!=null).map(g=>({s:D.season,d:g.d,r:'Round '+g.r,h:nm(g.h),a:nm(g.a),hs:g.hs,as:g.as_,p:g.p,live:g.live})));
+  const dn=D.games.filter(g=>g.hs!=null),nx=D.games.filter(g=>g.hs==null),[a,b]=D.teams,gap=Math.round(a.rating-b.rating),B=D.base,ok=dn.filter(hit).length;
+  $('head').textContent=gap>=3?`${a.name} are ${gap} points better than any other team`:`${a.name} lead, but only just`;
+  $('sub').textContent=`Team ratings after ${dn.length} games of the FLB ${D.season} season, in points above or below an average team.`;
+  $('next').innerHTML=nx.length?days(nx,x=>`Round ${x[0].r}`):'<p>No games on the calendar yet.</p>';
+  $('donep').textContent=`${ok} of ${dn.length} winners picked (${pc(ok/dn.length)}%).`;
+  const rs=[...new Set(dn.map(g=>g.r))];$('rounds').innerHTML=rs.map(r=>`<button type="button" data-r="${r}">R${r}</button>`).join('');$('rounds').onclick=e=>{const x=e.target.closest('button');if(x)round(+x.dataset.r)};round(rs.at(-1));
+  $('ts').textContent=`After ${dn.length} of ${D.teams.length*(D.teams.length-1)} home-and-away games.`;
+  $('tab').innerHTML=`<tr><th>Team</th><th>W–L</th><th>Rating</th><th>Final wins</th><th>1st</th><th>Top 3</th><th>Top 7</th></tr>`+D.teams.map((t,i)=>`<tr class="${i?'':'on'}"><td><a href="#team-${t.id}">${sw(t.id)}${E(t.name)}</a></td><td>${t.w}–${t.l}</td><td>${sg(t.rating)}</td><td>${Math.round(t.pw)}</td><td>${odds(t.p1)}</td><td>${odds(t.p3)}</td><td>${odds(t.p7)}</td></tr>`).join('');
+  $('rh').textContent=`${pc(B.model/B.n)}% of winners picked over ${B.n} games`;
+  $('rs').textContent=`Every FLB game since 2022-23, forecast using only the games played before it. The model was tuned on 2011-12 to 2021-22, so it had never seen these seasons.`;
+  const bar=(l,p,on,x)=>`<div><span>${l}</span><i class="${on?'on':''}" style="width:${100*p}%"></i><b>${x??pc(p)+'%'}</b></div>`;
+  $('base').innerHTML=bar('This model',B.model/B.n,1)+bar('Pick the better record',B.rec/B.n)+bar('Pick the home team',B.home/B.n);
+  $('basen').textContent=`The edge over simply picking the team with the better record is small: ${B.model-B.rec} more winners in ${B.n} games. The gain is in knowing how sure to be. On average the winning margin is off by ${B.mae} points.`;
+  const K=[[.5,.6],[.6,.7],[.7,.8],[.8,.9],[.9,1.01]].map(([l,u])=>{const z=all.map(x=>x.p>=.5?[x.p,x.hs>x.as]:[1-x.p,x.hs<x.as]).filter(q=>q[0]>=l&&q[0]<u);return[l,u,z.length,z.filter(q=>q[1]).length/z.length]});
+  $('cal').innerHTML=K.map(k=>bar(`${pc(k[0])}–${Math.min(100,pc(k[1]))}% <span class="mut">(${k[2]})</span>`,k[3])).join('');
+  $('seas').innerHTML=[...new Set(all.map(x=>x.s))].map(s=>{const z=all.filter(x=>x.s===s);return bar(`${E(s)} <span class="mut">(${z.length})</span>`,z.filter(x=>(x.p>.5)===(x.hs>x.as)).length/z.length)}).join('');
+  $('ups').innerHTML=all.map(x=>({...x,w:x.hs>x.as?x.p:1-x.p})).sort((p,q)=>p.w-q.w).slice(0,10).map(x=>`<div><b>${x.hs>x.as?`${E(x.h)} ${x.hs}–${x.as} ${E(x.a)}`:`${E(x.a)} ${x.as}–${x.hs} ${E(x.h)}`}</b><span class="n">${cl(x.w)}%</span><span class="mut">${dyy(x.d)}, ${E(x.r==='FINALS'?'Finals':x.r)}, ${x.hs>x.as?'at home':'away'}</span></div>`).join('');
+  const g=nx[0]||dn.at(-1);$('mex').textContent=`Take the two ratings, add ${D.hca.toFixed(1)} points for the home team, and you have the expected margin. ${nm(g.h)} v ${nm(g.a)}: ${sg(g.rh)} against ${sg(g.ra)}, plus home court, gives ${nm(g.m>0?g.h:g.a)} by ${Math.abs(g.m).toFixed(1)}. FLB games swing a lot around that number, so the margin becomes a win chance: ${cl(g.m>0?g.p:1-g.p)}% here. A second rating, for how many points a team's games produce, sets the projected score.`;
+  const lv=all.filter(x=>x.live).length;$('mgr').textContent=`${B.n-lv} graded forecasts were worked out afterwards, using only what was known before each game. They show how the method performs, but nobody saw them in advance. From 28 December 2026, the last forecast published before tip-off is the one that counts: ${lv} graded so far, ${nx.length} waiting for a result.`;
+  $('mex2').textContent=`${D.ngames.toLocaleString('en')} games since 2011-12 feed the ratings. ${D.nex} are left out: forfeits, matches recorded as 0–0, and one 173–141 result with no quarter scores.`;
+  $('foot').textContent=`Updated ${dyy(D.updated.slice(0,10))}. Forecasts are for fans and discussion, not betting advice.`;
+  addEventListener('hashchange',route);route();
+  let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;const h=location.hash;if(h.startsWith('#team-')&&T[h.slice(6)])chart($('tsvg'),h.slice(6));else chart($('race'),D.teams[0].id)}})}
+fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(e=>{console.error(e);$('sub').textContent='The forecasts did not load. Reload the page to try again.'});
+}
+</script>
+</body>
+</html>
