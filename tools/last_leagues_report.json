@@ -1,7 +1,7 @@
 {
  "leagues": {
   "gre": {
-   "scanned": "2971400-2972900",
+   "scanned": "2972100-2972900",
    "new_games": [],
    "games": 61,
    "build": "games 61 players 217 lines 1443 bytes 1755884",
@@ -11,11 +11,8 @@
    "impact": "players rated 211 rows 3581 league pts/100 107.7"
   },
   "qat": {
-   "scanned": "2971400-2972900",
-   "new_games": [
-    "None Al Sadd 109-92 Al Gharafa (2963308)",
-    "None Al Arabi 77-67 Al Ahli (2963309)"
-   ],
+   "scanned": "2972100-2972900",
+   "new_games": [],
    "games": 41,
    "build": "games 41 players 141 lines 897 bytes 974941",
    "merged_spellings": [
@@ -66,7 +63,7 @@
    "impact": "players rated 120 rows 1697 league pts/100 106.0"
   },
   "ksa": {
-   "scanned": "2971400-2972900",
+   "scanned": "2972100-2972900",
    "new_games": [],
    "games": 88,
    "build": "games 88 players 161 lines 2012 bytes 2152786",
@@ -79,12 +76,12 @@
    "impact": "players rated 156 rows 3451 league pts/100 99.7"
   },
   "nbl": {
-   "games": 102,
-   "build": "games 102 players 163 lines 2449 bytes 2910422",
+   "games": 104,
+   "build": "games 104 players 163 lines 2498 bytes 2968183",
    "merged_spellings": [
     ""
    ],
-   "impact": "players rated 154 rows 6456 league pts/100 117.2"
+   "impact": "players rated 154 rows 6583 league pts/100 117.3"
   }
  },
  "frontier": 2970900
