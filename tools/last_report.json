@@ -1,11 +1,11 @@
 {
  "new_games": [
-  "R9 G5 Hoops Men Club 73-93 Antonine (2960975)"
+  "R10 G1 Chabeb El Batroun 73-53 Homentmen (2960980)"
  ],
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 45 players 149 lines 1051 bytes 1118292"
+  "games 46 players 149 lines 1075 bytes 1142838"
  ],
  "merged_spellings": [
   "Beirut #5: Omar Tabesh = Omar Tabsh",
@@ -34,5 +34,5 @@
   "Phillip Edward Greene (Beirut)",
   "Tarazarien White (Sagesse)"
  ],
- "impact": "players rated 360 rows 9687 league pts/100 109.2"
+ "impact": "players rated 360 rows 9730 league pts/100 109.0"
 }

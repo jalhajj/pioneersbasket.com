@@ -442,11 +442,21 @@
 "2960975": {
 "label": "R9 G5",
 "date": "2026-12-27",
-"yt": null,
+"yt": "https://www.youtube.com/watch?v=HmDpv7ZVeJI",
 "round": 9,
 "score": [
 73,
 93
+]
+},
+"2960980": {
+"label": "R10 G1",
+"date": "2026-12-28",
+"yt": "https://www.youtube.com/watch?v=qjcyzHdqYUc",
+"round": 10,
+"score": [
+73,
+53
 ]
 }
 }

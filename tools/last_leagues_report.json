@@ -1,7 +1,7 @@
 {
  "leagues": {
   "gre": {
-   "scanned": "2972100-2972900",
+   "scanned": "2972100-2973200",
    "new_games": [],
    "games": 61,
    "build": "games 61 players 217 lines 1443 bytes 1755884",
@@ -11,7 +11,7 @@
    "impact": "players rated 211 rows 3581 league pts/100 107.7"
   },
   "qat": {
-   "scanned": "2972100-2972900",
+   "scanned": "2972100-2973200",
    "new_games": [],
    "games": 41,
    "build": "games 41 players 141 lines 897 bytes 974941",
@@ -63,7 +63,7 @@
    "impact": "players rated 120 rows 1697 league pts/100 106.0"
   },
   "ksa": {
-   "scanned": "2972100-2972900",
+   "scanned": "2972100-2973200",
    "new_games": [],
    "games": 88,
    "build": "games 88 players 161 lines 2012 bytes 2152786",
@@ -84,5 +84,5 @@
    "impact": "players rated 154 rows 6583 league pts/100 117.3"
   }
  },
- "frontier": 2970900
+ "frontier": 2971200
 }
