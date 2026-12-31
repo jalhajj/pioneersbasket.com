@@ -1,9 +1,12 @@
 {
- "new_games": [],
+ "new_games": [
+  "R10 G2 Antranik Beirut 92-86 Atlas (2960982)",
+  "R10 G3 N.S.A 90-74 Beirut (2960979)"
+ ],
  "warnings": [],
  "plan_a": "ok, 55 games",
  "build": [
-  "games 46 players 149 lines 1075 bytes 1142838"
+  "games 48 players 150 lines 1122 bytes 1187401"
  ],
  "merged_spellings": [
   "Beirut #5: Omar Tabesh = Omar Tabsh",
@@ -18,7 +21,8 @@
   "Sagesse #7: Albert English = Albert James English",
   "Atlas #20: Elias Sebaali = Elias Sebaaly",
   "N.S.A #77: Marwan Ziade = Marwan Ziadeh",
-  "Hoops Men Club #4: Chatton Bryon Freeman = Chatton Freeman"
+  "Hoops Men Club #4: Chatton Bryon Freeman = Chatton Freeman",
+  "Beirut #2: Philip Edward Greene = Phillip Edward Greene"
  ],
  "unknown_status": [
   "Ajdin Penava (Sagesse)",
@@ -30,7 +34,8 @@
   "Louay Salha (Sagesse)",
   "Marvin Sarkis (Central)",
   "Phillip Edward Greene (Beirut)",
-  "Tarazarien White (Sagesse)"
+  "Tarazarien White (Sagesse)",
+  "Timothy Bond Jr (Antranik Beirut)"
  ],
- "impact": "players rated 360 rows 9730 league pts/100 109.0"
+ "impact": "players rated 361 rows 9805 league pts/100 109.1"
 }
