@@ -12,10 +12,7 @@
   },
   "qat": {
    "scanned": "2972600-2973400",
-   "new_games": [
-    "None Al Wakrah 58-75 Al Ahli (2963307)",
-    "None Qatar Club 91-97 Al Gharafa (2963310)"
-   ],
+   "new_games": [],
    "games": 43,
    "build": "games 43 players 141 lines 941 bytes 1019074",
    "merged_spellings": [
@@ -80,12 +77,12 @@
    "impact": "players rated 156 rows 3451 league pts/100 99.7"
   },
   "nbl": {
-   "games": 108,
-   "build": "games 108 players 163 lines 2596 bytes 3084399",
+   "games": 109,
+   "build": "games 109 players 164 lines 2618 bytes 3111878",
    "merged_spellings": [
     ""
    ],
-   "impact": "players rated 155 rows 6859 league pts/100 117.3"
+   "impact": "players rated 156 rows 6921 league pts/100 117.2"
   }
  },
  "frontier": 2971400
